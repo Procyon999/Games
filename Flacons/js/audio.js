@@ -83,6 +83,12 @@
       undo: () => { [7, 5].forEach((n, i) => glass(note(n), i * 0.075, 0.08, 0.35)); bubble(0.02, 0.07, 700); bubble(0.09, 0.06, 520); },
       hint: () => [10, 12, 14, 13, 15].forEach((n, i) => bell(note(n), i * 0.065, 0.06, 0.8)), // Luma scintille
       extra: () => { woodKnock(0, 0.24, 170); glass(note(5), 0.015, 0.12, 0.9); glass(note(8), 0.12, 0.07, 0.8); },
+      // mélange : ça tourne et ça bulle, puis la nouvelle couleur tinte
+      mix() {
+        for (let i = 0; i < 9; i++) bubble(i * 0.05, 0.08, 380 + i * 70);
+        [0, 3, 5, 7].forEach((n, i) => bell(note(5 + n), 0.22 + i * 0.07, 0.11, 0.9));
+        glass(note(15), 0.52, 0.05, 1);
+      },
       // feu d'artifice : bouchon et goutte qui file, puis éclat de verre et pluie de paillettes
       rocket: () => { const t = ac.currentTime; osc('sine', 260, t, 0.002, 0.07, 0.22, 900); osc('sine', 380, t + 0.03, 0.12, 0.45, 0.025, 1500); hiss(t, 0.05, 0.5, 0.025, 'bandpass', 2200, 1.5); },
       burst(n) {

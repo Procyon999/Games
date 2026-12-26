@@ -1,5 +1,5 @@
 const http = require('http'), fs = require('fs'), path = require('path'), pp = require('puppeteer-core');
-const D = path.join(__dirname, '..'), L = require(D + '/js/logic.js');
+const D = path.join(__dirname, '..'), L = require(D + '/js/logic.js'), M = require(D + '/js/mix.js');
 const J = +process.argv[2], port = 8130 + J;
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.mp3': 'audio/mpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((q, r) => {
@@ -27,10 +27,11 @@ async function main() {
   const st = () => pg.evaluate(() => JSON.parse(localStorage['flacons.v1'] || '{}'));
   const tap = s => pg.tap(s);
   const mv = (a, c) => pg.evaluate((a, c) => { for (const i of [a, c]) document.querySelectorAll('.board button')[i].click(); }, a, c);
-  const play = async () => {
-    const sol = L.solve((await st()).current.t);
+  const play = async mid => {
+    const cur = (await st()).current, sol = cur.kinds ? M.solve(cur) : L.solve(cur.t);
     let k = 0;
     for (const m of sol) {
+      if (mid && k === Math.round(sol.length * 0.55)) await shot(mid);
       await mv(m[0], m[1]); k++;
       await pg.waitForFunction(n => { const s = JSON.parse(localStorage['flacons.v1']); return !s.current || s.current.moves === n; }, { timeout: 6000 }, k);
     }
@@ -42,15 +43,16 @@ async function main() {
     await pg.reload(); await wait(300);
   };
   const seed = (n, x) => {
-    const o = { stars: {}, seen: {}, sound: true };
+    const o = { stars: {}, seen: {}, sound: true, book2: n > 35 || (n === 35 && x < 3) ? 1 : 0 };
     for (let i = 0; i < n; i++) o.stars[Math.floor(i / 5) + '-' + i % 5] = x;
     for (let c = 0; c * 5 < n; c++) o.seen[c] = 1;
     return o;
   };
 
-  if (J < 3) {
+  const RUNS = { 0: [5, 15], 1: [15, 25], 2: [25, 35], 6: [35, 42], 7: [42, 49], 8: [49, 56], 9: [56, 63], 10: [63, 70] };
+  if (RUNS[J]) {
     await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-    const a = [5, 15, 25][J], z = [15, 25, 35][J];
+    const [a, z] = RUNS[J];
     await boot(seed(a, 2)); await tap('[data-a=quest]'); await wait(200); await tap('.node.next'); await wait(150);
     const fetes = [];
     for (let i = a; i < z; i++) {
@@ -58,15 +60,57 @@ async function main() {
         if (k === 0 && i % 5 === 0) await shot('st' + i);
         await tap('[data-do=next]'); await wait(120);
       }
-      await play();
+      await play(i >= 35 && 'mix' + i);
       if ((await st()).party) fetes.push((await st()).party + '@' + i);
-      if (i >= 30) await shot('d' + i);
-      if (i % 5 === 0 || i === 34) { await wait(700); await shot('w' + i); }
-      if (i < 34) { await tap('[data-do=next]'); await wait(150); }
+      if (i >= 30 && i < 35) await shot('d' + i);
+      if (i % 5 === 0 || i === z - 1) { await wait(700); await shot('w' + i); }
+      if (i < z - 1) { await tap('[data-do=next]'); await wait(150); }
     }
     const s = (await st()).stars;
     console.log(J, Object.keys(s).length, 'niveaux, etoiles jouees', Object.values(s).slice(a, z).join(''), 'modes ouverts', fetes.join(' '));
-    if (J === 2) { await tap('[data-do=next]'); await wait(150); await shot('fin'); await tap('[data-do=next]'); await wait(200); await shot('questEnd'); }
+    if (z % 35 === 0) { // fin d'une histoire : épilogue, grande fête, puis la carte de la seconde histoire
+      await tap('[data-do=next]'); await wait(150); await shot('fin' + z); await tap('[data-do=next]'); await wait(300);
+      console.log(J, 'grande fête', (await st()).party); await shot('grandeFete' + z);
+      await tap('[data-do=map]'); await wait(300); await shot('carte' + z);
+      console.log(J, 'une seule fois', (await st()).party === null, 'histoires affichées', (await pg.$$('.books button')).length);
+    }
+  } else if (J === 11) {
+    // première histoire déjà finie avec l'ancienne version : la seconde s'ouvre au démarrage
+    await boot(Object.assign(seed(35, 3), { book2: undefined })); await wait(2600); await shot('ouverture');
+    await vp(740, 360); await wait(500); await shot('ouvertureLand'); await vp(375, 667); await wait(100);
+    await tap('[data-do=map]'); await wait(300);
+    await pg.evaluate(() => { location.hash = 'libre'; }); await wait(200);
+    console.log('mélanges fermés (4 attendus)', (await pg.$$('.diff:disabled')).length); await shot('libre2');
+    await boot(seed(36, 2)); await tap('[data-a=quest]'); await wait(200); await tap('.node.next'); await wait(300);
+    const at = async () => (await st()).current, sum = g => JSON.stringify([g.t, g.todo]), g0 = await at();
+    const tag = g0.kinds.indexOf(4), red = g0.t.findIndex(f => f.length && f[f.length - 1] !== 4);
+    const settle = n => pg.waitForFunction(n => JSON.parse(localStorage['flacons.v1']).current.moves === n, { timeout: 6000 }, n).then(() => wait(900));
+    await shot('mixDebut');
+    await mv(red, tag); await wait(200);
+    console.log('étiquette refuse', (await at()).moves === 0, await pg.$eval('.tip', e => e.textContent)); await shot('mixRefus');
+    await pg.reload(); await wait(300); await tap('[data-a=resume]'); await wait(300);
+    let k = 0;
+    for (const m of M.solve(g0)) {
+      const before = await at(), p = M.plan(before, m[0], m[1]);
+      await mv(m[0], m[1]); k++;
+      if (p.make != null) { await wait(300); await shot('mixVerse'); await wait(600); await shot('mixFond'); }
+      await settle(k);
+      if (p.make != null) {
+        await tap('[data-a=undo]'); await wait(200);
+        console.log('annuler un mélange', sum(await at()) === sum(before)); await mv(m[0], m[1]); await settle(k); await shot('mixFait');
+        break;
+      }
+    }
+    await tap('[data-a=hint]'); await wait(300); await tap('[data-a=extra]'); await wait(300);
+    const g2 = await at(); console.log('aides', g2.hints, g2.kinds.length === g2.t.length, g2.t.length - g0.t.length); await shot('mixAides');
+    await tap('[data-a=again]'); await wait(200); console.log('recommencer', sum(await at()) === sum(g0));
+    // le plus gros niveau, sur tous les écrans, avec les symboles
+    await boot(Object.assign(seed(66, 2), { symbols: true })); await tap('[data-a=quest]'); await wait(200); await tap('.node.next'); await wait(400); await shot('gros');
+    await vp(740, 360); await wait(300); await shot('grosLand'); await vp(820, 1180); await wait(300); await shot('grosTablet'); await vp(320, 568); await wait(300); await shot('grosPetit'); await vp(375, 667);
+    for (const d of ['mfacile', 'mmoyen', 'mdifficile', 'mexpert']) {
+      await pg.evaluate(() => { location.hash = 'libre'; }); await wait(200); await pg.evaluate(d => document.querySelector(`[data-d=${d}]`).click(), d); await wait(300);
+      const c = await at(); console.log('libre', c.diff, c.t.length, 'flacons, soluble', !!M.solve(c));
+    }
   } else if (J === 3) {
     await boot(seed(29, 2)); await tap('[data-a=quest]'); await wait(200); await tap('.node.next'); await wait(300);
     await shot('lvl30'); await play(); await wait(1200); await shot('win30');

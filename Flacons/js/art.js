@@ -8,9 +8,9 @@
   const COLORS = [
     ['rouge', '#dc2438', '●'], ['bleu', '#2360dc', '■'], ['jaune', '#f6bd22', '▲'], ['vert', '#1f9c4a', '★'], ['orange', '#f5761a', '◆'],
     ['violet', '#7d3fd2', '✚'], ['rose', '#f56fbd', '○'], ['turquoise', '#22bfd6', '▼'], ['marron', '#7c4526', '□'], ['citron', '#b4e645', '◐'],
-    ['blanc', '#efe9dc', '◇'], ['noir', '#1d1a2e', '◎']
+    ['blanc', '#efe9dc', '◇'], ['noir', '#1d1a2e', '◎'], ['lilas', '#c3a0f5', '♥'], ['menthe', '#a9efcf', '♣'], ['gris perle', '#8d93a3', '♠']
   ];
-  const DARK_MARK = [2, 4, 6, 7, 9, 10]; // couleurs claires : symbole foncé
+  const DARK_MARK = [2, 4, 6, 7, 9, 10, 12, 13]; // couleurs claires : symbole foncé
 
   const wood = new Image();
   const onReady = cb => { if (!wood.complete || !wood.naturalWidth) wood.addEventListener('load', cb); };
@@ -33,34 +33,39 @@
   function radial(c, x, y, r, stops) { const g = c.createRadialGradient(x, y, 0, x, y, r); stops.forEach(s => g.addColorStop(s[0], s[1])); return g; }
 
   /* ---------- Forme du flacon et hauteur des liquides ---------- */
-  const FW = 60, FH = 170, LIP = 6, FULL = 54;
-  const OUT = new Path2D('M20 8 L20 25 C20 38 4 38 4 56 L4 152 C4 163 14 167 30 167 C46 167 56 163 56 152 L56 56 C56 38 40 38 40 25 L40 8 Z');
-  const INN = new Path2D('M22.500 8 L22.500 26 C22.500 40 7 40 7 57 L7 151 C7 159 16 162 30 162 C44 162 53 159 53 151 L53 57 C53 40 37.500 40 37.500 26 L37.500 8 Z');
-  const samples = [];
-  (function () {
-    const c = sheet(1, 1).getContext('2d');
-    for (let y = 8; y < 163; y += 2) for (let x = 3; x < 58; x += 2) if (c.isPointInPath(INN, x, y)) samples.push([x, y]);
-  })();
-  const perDose = samples.filter(q => q[1] >= FULL).length / CAP;
+  /* Trois formes, même goulot et même encombrement : normale, ballon rond ('b', pour mélanger)
+     et conique (numéro de couleur : le flacon à étiquette). */
+  const FW = 60, FH = 170, LIP = 6;
+  const OUT = ('M20 8 L20 25 C20 38 4 38 4 56 L4 152 C4 163 14 167 30 167 C46 167 56 163 56 152 L56 56 C56 38 40 38 40 25 L40 8 Z');
+  const INN = ('M22.500 8 L22.500 26 C22.500 40 7 40 7 57 L7 151 C7 159 16 162 30 162 C44 162 53 159 53 151 L53 57 C53 40 37.500 40 37.500 26 L37.500 8 Z');
+  function shape(out, inn, full, doses) { // full : hauteur du liquide quand le flacon est plein
+    const c = sheet(1, 1).getContext('2d'), samples = [], S = { out: new Path2D(out), inn: new Path2D(inn), samples, cache: {}, pourAngle: [] };
+    for (let y = 8; y < 163; y += 2) for (let x = 3; x < 58; x += 2) if (c.isPointInPath(S.inn, x, y)) samples.push([x, y]);
+    S.perDose = samples.filter(q => q[1] >= full).length / doses;
+    for (let i = 0; i <= 40; i++) { // angle à partir duquel un volume atteint le bord du goulot
+      let th = 0.2;
+      while (th < 1.9 && levelAt(heights(th, S), i / 10, S) > 40 * Math.sin(th) + LIP * Math.cos(th)) th += 0.02;
+      S.pourAngle.push(th);
+    }
+    return S;
+  }
   /* Hauteurs du liquide quand le flacon penche : on trie les points du flacon
      par altitude, le volume v occupe donc les plus bas. Le liquide reste horizontal. */
-  const cache = {};
-  function heights(th) {
+  function heights(th, S) {
+    const { cache, samples } = S;
     const key = Math.round(th * 100);
     if (!cache[key]) { const s = Math.sin(key / 100), k = Math.cos(key / 100); cache[key] = Float32Array.from(samples, q => q[0] * s + q[1] * k).sort().reverse(); }
     return cache[key];
   }
-  const levelAt = (h, v) => h[Math.max(0, Math.min(h.length - 1, Math.round(v * perDose)))];
-  // Angle à partir duquel un volume v atteint le bord du goulot
-  const pourAngle = [];
-  for (let i = 0; i <= 40; i++) {
-    let th = 0.2;
-    while (th < 1.9 && levelAt(heights(th), i / 10) > 40 * Math.sin(th) + LIP * Math.cos(th)) th += 0.02;
-    pourAngle.push(th);
-  }
-  const angleFor = v => { const x = Math.max(0, Math.min(40, v * 10)), i = Math.floor(x); return pourAngle[i] + ((pourAngle[i + 1] || pourAngle[i]) - pourAngle[i]) * (x - i); };
+  const levelAt = (h, v, S) => h[Math.max(0, Math.min(h.length - 1, Math.round(v * S.perDose)))];
+  const NORMAL = shape(OUT, INN, 54, CAP);
+  const BALL = shape('M20 8 L20 107.8 A28 28 0 1 0 40 107.8 L40 8 Z', 'M22.500 8 L22.500 110.2 A25 25 0 1 0 37.500 110.2 L37.500 8 Z', 114, 2);
+  const CONE = shape('M20 8 L20 34 C20 44 17 48 15 54 L4.500 146 C2 160 8 167 16 167 L44 167 C52 167 58 160 55.500 146 L45 54 C43 48 40 44 40 34 L40 8 Z',
+    'M22.500 8 L22.500 34 C22.500 45 20 49 18 55 L7.500 147 C6 157 10 162 17 162 L43 162 C50 162 54 157 52.500 147 L42 55 C40 49 37.500 45 37.500 34 L37.500 8 Z', 56, CAP);
+  const shapeOf = kind => kind == null ? NORMAL : kind === 'b' ? BALL : CONE;
+  const angleFor = (v, { pourAngle }) => { const x = Math.max(0, Math.min(40, v * 10)), i = Math.floor(x); return pourAngle[i] + ((pourAngle[i + 1] || pourAngle[i]) - pourAngle[i]) * (x - i); };
   // Bords gauche et droit de la surface du liquide (repère horizontal centré sur le goulot)
-  function chord(th, s, y) {
+  function chord(th, s, y, { samples }) {
     const S = Math.sin(th), C = Math.cos(th), o = 40 * C - LIP * S; let a = 1e9, b = -1e9;
     for (const q of samples) if (Math.abs(q[0] * S + q[1] * C - y) < 2.2) { const x = q[0] * C - q[1] * S - o; if (x < a) a = x; if (x > b) b = x; }
     return a > b ? null : s > 0 ? [a, b] : [-b, -a];
@@ -95,10 +100,10 @@
 
   /* ---------- Flacon ----------
      lx, ly : position à l'écran du bord du goulot ; th : inclinaison ; s : côté.
-     segs : bandes [couleur, volume, cachée]. o : { glow, cork, symbols } */
+     segs : bandes [couleur, volume, cachée]. o : { glow, cork, symbols, kind } (kind : voir mix.js) */
   function flask(c, k, lx, ly, th, s, segs, o) {
     o = o || {};
-    const lipX = s > 0 ? 40 : 20;
+    const lipX = s > 0 ? 40 : 20, S = shapeOf(o.kind), OUT = S.out, INN = S.inn, plain = S === NORMAL;
     c.save(); c.translate(lx, ly); c.scale(k, k); c.rotate(th * s); c.translate(-lipX, -LIP);
     const level = () => { c.translate(lipX, LIP); c.rotate(-th * s); };
     const upright = () => { c.rotate(th * s); c.translate(-lipX, -LIP); };
@@ -106,13 +111,14 @@
     // paroi du fond
     c.fillStyle = linear(c, 4, 0, 56, 0, [[0, 'rgba(255,248,225,.3)'], [0.16, 'rgba(255,248,225,.1)'], [0.5, 'rgba(255,248,225,.05)'], [0.84, 'rgba(255,248,225,.13)'], [1, 'rgba(255,248,225,.32)']]);
     c.fill(OUT);
-    c.fillStyle = radial(c, 32, 158, 24, [[0, 'rgba(255,250,235,.22)'], [1, 'rgba(255,250,235,0)']]); c.fillRect(6, 134, 48, 29);
+    if (S === CONE) { c.fillStyle = tone(COLORS[o.kind][1], 0.15, 0.24); c.fill(OUT); } // verre teinté de la couleur demandée
+    if (plain) c.fillStyle = radial(c, 32, 158, 24, [[0, 'rgba(255,250,235,.22)'], [1, 'rgba(255,250,235,0)']]), c.fillRect(6, 134, 48, 29);
 
     if (segs.length) {
-      const H = heights(th), lipY = 40 * Math.sin(th) + LIP * Math.cos(th), ys = [];
+      const H = heights(th, S), lipY = 40 * Math.sin(th) + LIP * Math.cos(th), ys = [];
       let v = 0;
-      segs.forEach(g => { const y0 = levelAt(H, v); v += g[1]; ys.push([y0 - lipY, levelAt(H, v) - lipY]); });
-      const top = ys[ys.length - 1][1], ch = chord(th, s, top + lipY), ry = ch ? Math.min(4.2, (ch[1] - ch[0]) * 0.08) : 0;
+      segs.forEach(g => { const y0 = levelAt(H, v, S); v += g[1]; ys.push([y0 - lipY, levelAt(H, v, S) - lipY]); });
+      const top = ys[ys.length - 1][1], ch = chord(th, s, top + lipY, S), ry = ch ? Math.min(4.2, (ch[1] - ch[0]) * 0.08) : 0;
       const topCol = segs[segs.length - 1][2] ? '#4a4440' : COLORS[segs[segs.length - 1][0]][1];
       const wave = (y, a) => { // limite ondulée entre deux couleurs
         const l = ch ? Math.min(ch[0], -lipX * 0.9) - 6 : -60, r = ch ? Math.max(ch[1], 54 - lipX) + 6 : 60, w = r - l;
@@ -149,14 +155,14 @@
         let u = 0;
         c.font = '800 18px Vollkorn, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
         segs.forEach(g => {
-          const mark = g[2] ? '?' : o.symbols ? COLORS[g[0]][2] : '';
+          const mark = g[2] ? '?' : o.symbols && S !== CONE ? COLORS[g[0]][2] : '';
           if (mark && g[1] > 0.6) {
             const dark = !g[2] && DARK_MARK.includes(g[0]);
             for (let d = 0, m = Math.max(1, Math.round(g[1])); d < m; d++) {
-              const y = (levelAt(H, u + d) + levelAt(H, u + d + 1)) / 2 - lipY + 2.5;
+              const y = (levelAt(H, u + d, S) + levelAt(H, u + d + 1, S)) / 2 - lipY + 2.5;
               c.fillStyle = dark ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.45)'; c.fillText(mark, 30 - lipX, y + 0.8);
               c.fillStyle = g[2] ? '#f0d9a8' : dark ? 'rgba(45,22,5,.78)' : 'rgba(255,255,255,.92)'; c.fillText(mark, 30 - lipX, y);
-              if (g[2] && d) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-60, levelAt(H, u + d) - lipY, 120, 1); }
+              if (g[2] && d) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(-60, levelAt(H, u + d, S) - lipY, 120, 1); }
             }
           }
           u += g[1];
@@ -178,6 +184,7 @@
     c.strokeStyle = 'rgba(40,24,12,.35)'; c.lineWidth = 3.2; c.stroke(OUT);
     c.strokeStyle = o.glow ? '#ffe9b0' : linear(c, 4, 0, 56, 0, [[0, 'rgba(255,253,244,.95)'], [0.5, 'rgba(226,230,222,.7)'], [1, 'rgba(240,240,230,.85)']]); c.lineWidth = 1.7; c.stroke(OUT);
     c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 0.7; c.stroke(INN);
+    if (plain) {
     c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.3; c.beginPath(); c.ellipse(30, 156, 21, 6.5, 0, 0.35, 2.6); c.stroke();
     c.fillStyle = linear(c, 0, 58, 0, 150, [[0, 'rgba(255,255,255,.8)'], [0.4, 'rgba(255,255,255,.42)'], [1, 'rgba(255,255,255,.08)']]);
     c.beginPath(); c.roundRect(10, 58, 4.6, 88, 2.3); c.fill();
@@ -185,6 +192,7 @@
     c.fillStyle = linear(c, 0, 66, 0, 150, [[0, 'rgba(255,255,255,.05)'], [0.6, 'rgba(255,255,255,.4)'], [1, 'rgba(255,255,255,.1)']]);
     c.beginPath(); c.roundRect(48.2, 66, 2.2, 82, 1.1); c.fill();
     c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; c.beginPath(); c.moveTo(11, 51); c.quadraticCurveTo(14, 44, 21, 39); c.stroke();
+    } else if (S === BALL) ballShine(c); else label(c, COLORS[o.kind], o.symbols, DARK_MARK.includes(o.kind));
     c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(24.5, 13); c.lineTo(24.5, 27); c.stroke();
 
     if (o.cork != null) cork(c, o.cork);
@@ -197,6 +205,28 @@
     c.lineWidth = 1.3; c.beginPath(); c.ellipse(30, 5.5, 13, 3.7, 0, o.cork == null ? 0 : 0.05, o.cork == null ? 7 : Math.PI - 0.05); c.stroke();
     if (o.cork === 1) { glint(c, 44, 5, 8); glint(c, 11, 62, 6, 0.9); glint(c, 47, 146, 5, 0.8); }
     c.restore();
+  }
+
+  // Reflets du ballon et son anneau de laiton
+  function ballShine(c) {
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3.4; c.beginPath(); c.arc(30, 134, 21.5, 3.25, 4.25); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.arc(30, 134, 22, -0.3, 0.9); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(24.5, 34); c.lineTo(24.5, 100); c.stroke();
+    const brass = [[0, '#7a4615'], [0.25, '#ffe7a6'], [0.6, '#c98c36'], [1, '#6b3f12']];
+    c.fillStyle = linear(c, 12, 0, 48, 0, brass); c.beginPath(); c.moveTo(15, 156); c.quadraticCurveTo(30, 164, 45, 156); c.lineTo(48, 166); c.quadraticCurveTo(30, 172, 12, 166); c.fill();
+    c.strokeStyle = 'rgba(60,30,5,.7)'; c.lineWidth = 0.8; c.stroke();
+    c.fillStyle = linear(c, 17, 0, 43, 0, brass); c.beginPath(); c.roundRect(18, 100, 24, 6, 2.5); c.fill(); c.stroke();
+  }
+  // Étiquette de parchemin : une goutte de la couleur demandée
+  function label(c, col, symbols, dark) {
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; c.beginPath(); c.moveTo(19.5, 64); c.lineTo(15, 98); c.stroke();
+    c.fillStyle = 'rgba(30,12,0,.35)'; c.beginPath(); c.roundRect(14, 103, 34, 40, 3); c.fill();
+    c.fillStyle = linear(c, 13, 101, 47, 141, [[0, '#fdf1d0'], [0.6, '#f0d9a9'], [1, '#d6b273']]); c.beginPath(); c.roundRect(13, 101, 34, 40, 3); c.fill();
+    c.strokeStyle = '#8a5a26'; c.lineWidth = 1.1; c.stroke(); c.strokeStyle = 'rgba(138,90,38,.5)'; c.lineWidth = 0.7; c.strokeRect(15.5, 103.5, 29, 35);
+    c.beginPath(); c.moveTo(30, 105.5); c.bezierCurveTo(33, 112, 41, 118, 41, 126); c.arc(30, 126, 11, 0, Math.PI); c.bezierCurveTo(19, 118, 27, 112, 30, 105.5);
+    c.fillStyle = linear(c, 20, 108, 40, 138, [[0, tone(col[1], 0.25)], [0.45, col[1]], [1, tone(col[1], -0.25)]]); c.fill(); c.strokeStyle = 'rgba(58,31,11,.85)'; c.lineWidth = 1.2; c.stroke();
+    if (symbols) { c.font = '800 15px Vollkorn, Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = dark ? 'rgba(45,22,5,.85)' : '#fff'; c.fillText(col[2], 30, 127.5); }
+    else { c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(25.5, 123, 2, 4, 0.4, 0, 7); c.fill(); }
   }
 
   function cork(c, t) {
@@ -330,5 +360,7 @@
     });
   }
 
-  root.Art = { COLORS, FW, FH, LIP, heights, levelAt, angleFor, flask, stream, caustic, glint, backdrop, sheet, onReady };
+  root.Art = { COLORS, DARK_MARK, FW, FH, LIP, angleFor: (v, kind) => angleFor(v, shapeOf(kind)),
+    surface: (v, kind) => levelAt(heights(0, shapeOf(kind)), v, shapeOf(kind)), // hauteur de v doses, flacon droit
+    flask, stream, caustic, glint, backdrop, sheet, onReady };
 })(this);

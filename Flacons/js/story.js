@@ -210,6 +210,7 @@
   // Luma, la luciole
   const LUMA = '<svg class="luma" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="46" r="32" fill="#ffd166" opacity=".28"/><path d="M34 36Q8 18 14 40q6 12 22 6zM46 36q26-18 20 4-6 12-22 6z" fill="#d8f3ee"/><ellipse cx="40" cy="54" rx="13" ry="17" fill="#ffd166"/><path d="M28 50q12 6 24 0M28 58q12 6 24 0" stroke="#e09b2d" stroke-width="3" fill="none"/><circle cx="40" cy="32" r="14" fill="#3c2a4d"/><path d="M34 19Q30 8 24 9M46 19q4-11 10-10" stroke="#3c2a4d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="35" cy="31" r="4.5" fill="#fff"/><circle cx="45" cy="31" r="4.5" fill="#fff"/><circle cx="36" cy="32" r="2.2" fill="#1b1226"/><circle cx="44" cy="32" r="2.2" fill="#1b1226"/><path d="M36 39q4 4 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 
-  const api = { CHAPTERS, RANKS, scene, LUMA };
+  CHAPTERS.forEach(q => { q.book = 0; });
+  const api = { CHAPTERS, RANKS, SCENES, scene, LUMA, draw: { p, c, r, bottle, tree, shroom, crystal, isle, stars } };
   if (typeof module !== 'undefined') module.exports = api; else root.Story = api;
 })(this);

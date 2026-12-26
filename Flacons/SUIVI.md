@@ -15,7 +15,9 @@ C'est un jeu web installable (PWA) en HTML, CSS et JavaScript simples : ni frame
 
 - **Partie libre :** Facile (4 couleurs), Moyen (6), Difficile (8), Expert (10), avec l'option « couches mystère ». Énigmes générées au hasard, avec solution garantie.
 - **Difficultés à débloquer :** Facile est toujours ouverte. Moyen, Difficile et Expert s'ouvrent quand on réussit dans la quête le premier niveau qui a autant de couleurs (aujourd'hui 2-3, 4-3 et 6-2), avec un écran de félicitations et un feu d'artifice tiré par les flacons. Une difficulté déjà gagnée avant cette règle reste ouverte.
-- **Quête :** 7 chapitres de 5 niveaux, une histoire, des décors qui se recolorent, 1 à 3 étoiles par niveau, 9 rangs.
+- **Histoire 2, « Les couleurs inventées » :** 7 chapitres de 5 niveaux où l'on mélange les couleurs, ouverte à la fin de l'histoire 1 (y compris pour ceux qui l'avaient déjà finie). Rangs supplémentaires et grand feu d'artifice à la fin de chaque histoire.
+- **Partie libre « Mélanger » :** quatre difficultés, ouvertes en avançant dans l'histoire 2.
+- **Quête, histoire 1 :** 7 chapitres de 5 niveaux, une histoire, des décors qui se recolorent, 1 à 3 étoiles par niveau, 9 rangs.
 - **Aides :** annulation illimitée, 3 indices, 1 flacon supplémentaire.
 - **Réglages :** musique, bruitages, symboles sur les couleurs, effacement de la progression.
 - **Style graphique « atelier d'alchimiste » :** verre, liquides pailletés, râtelier et table en bois, rayons de soleil. Tout est dessiné par le code, sauf la texture de bois.
@@ -30,6 +32,8 @@ Le dépôt `Game` peut accueillir plusieurs jeux : un dossier autonome par jeu. 
 |---|---|
 | `index.html` | Page du jeu. Ne pas déplacer : l'adresse en ligne en dépend |
 | `js/story.js` | Textes, niveaux, étoiles requises par chapitre, rangs, décors, Luma |
+| `js/story2.js` | Même chose pour l'histoire 2 |
+| `js/mix.js` | Règles des mélanges : recettes, générateur, solveur |
 | `js/logic.js` | Règles, générateur d'énigmes, solveur, calcul des étoiles |
 | `js/art.js` | Dessin : flacons, liquides, bois, lumière, couleurs du jeu |
 | `js/game.js` | Écrans, animations, sauvegarde |
@@ -45,7 +49,9 @@ Le dépôt `Game` peut accueillir plusieurs jeux : un dossier autonome par jeu. 
 Réglages courants :
 
 - **Difficulté d'un niveau :** `levels` dans `story.js`. `c` = nombre de couleurs (12 au maximum), `m: 1` = couches mystère, `s` = numéro d'une énigme choisie pour sa difficulté (chapitre 7).
-- **Étoiles pour ouvrir un chapitre :** `gate` dans `story.js`.
+- **Niveaux de mélange :** `levels` dans `story2.js`, expliqué en haut du fichier. Changer `b`, `o`, `l` ou `e` oblige à choisir une nouvelle énigme `s`.
+- **Recettes :** `RECIPES` dans `mix.js`.
+- **Étoiles pour ouvrir un chapitre :** `gate` dans `story.js` et `story2.js`. Chaque histoire compte ses propres étoiles.
 - **Difficultés de la partie libre :** `DIFFS` dans `game.js`. Le niveau qui les ouvre est calculé d'après `levels` : changer `c` dans la quête peut le déplacer.
 - **Sévérité des étoiles :** `limits` dans `logic.js`.
 
@@ -63,7 +69,7 @@ npm install --no-save puppeteer-core
 npm test
 ```
 
-Ils jouent les niveaux 6 à 35 et vérifient l'annulation, les aides, le déblocage des difficultés, plusieurs tailles d'écran et le mode hors connexion. Les captures vont dans `tests/captures`.
+Ils jouent les niveaux 6 à 35 de l'histoire 1 et les 35 de l'histoire 2, et vérifient l'annulation, les aides, le déblocage des difficultés, plusieurs tailles d'écran et le mode hors connexion. Les captures vont dans `tests/captures`.
 
 Publier : faire un commit, puis un push sur `main`. GitHub Pages met le site à jour en une à deux minutes. Fermer puis rouvrir le jeu sur le téléphone, avec une connexion, pour avoir la nouvelle version.
 
@@ -71,6 +77,8 @@ Publier : faire un commit, puis un push sur `main`. GitHub Pages met le site à 
 
 - **Ne pas changer sans raison** la clé `flacons.v1` (`game.js`) : la progression des enfants serait perdue.
 - **Difficulté mesurée** (part des parties gagnées par un joueur simulé qui joue au hasard « raisonnable ») : chapitres 1 à 4 entre 35 et 100 %, chapitre 5 entre 12 et 49 %, chapitre 6 entre 5 et 24 %, chapitre 7 de 4 % à 0,4 %.
+- **Règles des mélanges :** le ballon rond (2 doses) est le seul endroit où l'on mélange, et il refuse tout mélange inutile. Un flacon à étiquette n'accepte que sa couleur et ne la rend pas. Un flacon plein n'est bouché que si sa couleur ne sert plus à une recette. Les doses sont comptées juste.
+- **Difficulté de l'histoire 2** (même mesure, faite avec un joueur légèrement différent : les chiffres ne se comparent pas exactement) : chapitres 1 à 4 de 100 à 35 %, chapitre 5 de 90 à 25 %, chapitre 6 de 58 à 12 %, chapitre 7 de 12 à 2 %. Au plus 14 flacons.
 - **Énigmes de la quête :** elles sont toujours les mêmes, car leur graine dépend du chapitre et du niveau. Modifier le générateur ou `c` change les énigmes, pas les étoiles déjà gagnées.
 - **Nombre de niveaux :** « 5 par chapitre » est écrit en dur à plusieurs endroits de `game.js`.
 - **Nouveau fichier du jeu :** l'ajouter à la liste `FILES` de `sw.js`, sinon il manquera hors connexion.
@@ -86,13 +94,13 @@ Publier : faire un commit, puis un push sur `main`. GitHub Pages met le site à 
 
 - [ ] Les sons, jamais écoutés pendant le développement
 - [ ] L'affichage et la fluidité sur iPhone (tests faits seulement dans Chrome sur PC)
+- [ ] Les mélanges avec les enfants : le ballon et les étiquettes sont-ils compris sans aide ?
 - [ ] La difficulté avec les enfants : trop facile, trop dure, chapitres bloqués par manque d'étoiles ?
 
 ## Idées pour la suite
 
 Rien n'est décidé, à choisir selon les retours des enfants.
 
-- [ ] Seconde histoire avec mélange de couleurs, débloquée à la fin de la première (règles proposées, à valider)
 - [ ] Plusieurs profils sur un même appareil
 - [ ] Un défi du jour, identique pour tous
 - [ ] Des flacons ou décors à débloquer avec les étoiles
