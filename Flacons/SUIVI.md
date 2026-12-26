@@ -17,6 +17,7 @@ C'est un jeu web installable (PWA) en HTML, CSS et JavaScript simples : ni frame
 - **Difficultés à débloquer :** Facile est toujours ouverte. Moyen, Difficile et Expert s'ouvrent quand on réussit dans la quête le premier niveau qui a autant de couleurs (aujourd'hui 2-3, 4-3 et 6-2), avec un écran de félicitations et un feu d'artifice tiré par les flacons. Une difficulté déjà gagnée avant cette règle reste ouverte.
 - **Histoire 2, « Les couleurs inventées » :** 7 chapitres de 5 niveaux où l'on mélange les couleurs, ouverte à la fin de l'histoire 1 (y compris pour ceux qui l'avaient déjà finie). Rangs supplémentaires et grand feu d'artifice à la fin de chaque histoire.
 - **Partie libre « Mélanger » :** quatre difficultés, ouvertes en avançant dans l'histoire 2.
+- **Contenu fermé visible en grisé :** les modes libres et l'histoire 2 sont affichés avec un cadenas et ce qu'il faut faire dans la quête pour les ouvrir.
 - **Quête, histoire 1 :** 7 chapitres de 5 niveaux, une histoire, des décors qui se recolorent, 1 à 3 étoiles par niveau, 9 rangs.
 - **Aides :** annulation illimitée, 3 indices, 1 flacon supplémentaire.
 - **Réglages :** musique, bruitages, symboles sur les couleurs, effacement de la progression.

@@ -184,12 +184,20 @@
       return `<section class="chap"><div class="chap-art">${scene(i, doneIn(i) / 5)}</div><div class="chap-body"><p>Chapitre ${chNo(i)}</p><h3>${c.title}</h3><div class="nodes">${nodes}</div>
         ${save.seen[i] ? `<button class="link" data-a="story" data-ch="${i}">Relire l’histoire</button>` : ''}</div></section>`;
     }).join('');
-    app.innerHTML = `<main class="screen">${bar(bookOpen(1) ? BOOKS[view] : 'La quête des couleurs')}${rankHTML()}${bookOpen(1) ? `<nav class="books">${BOOKS.map((t, b) => `<button data-a="book" data-b="${b}" aria-pressed="${b === view}">Histoire ${b + 1}</button>`).join('')}</nav>` : ''}<div class="chapters scroll">${cards}</div></main>`;
+    // la seconde histoire, encore fermée, attend au bout de la carte
+    const done1 = CHAPTERS.reduce((n, c, i) => n + (c.book === 0 ? doneIn(i) : 0), 0);
+    const teaser = bookOpen(1) ? '' : `<section class="chap locked teaser"><div class="chap-art">${scene(PER_BOOK, 0)}</div><div class="chap-body"><p>Histoire 2</p><h3>${BOOKS[1]}</h3>
+      <p>${ico('lock')}<span>Termine l’histoire 1 pour l’ouvrir et apprendre à mélanger les couleurs. Niveaux réussis : ${done1} sur ${PER_BOOK * 5}.</span></p></div></section>`;
+    app.innerHTML = `<main class="screen">${bar(BOOKS[view])}${rankHTML()}<nav class="books">${BOOKS.map((t, b) => `<button data-a="book" data-b="${b}" aria-pressed="${b === view}"${bookOpen(b) ? '' : ' class="shut"'}>${bookOpen(b) ? '' : ico('lock')}Histoire ${b + 1}</button>`).join('')}</nav><div class="chapters scroll">${cards}${teaser}</div></main>`;
     const target = $('.node.next') || $('.chap.locked'), box = $('.chapters');
     if (target) box.scrollTop = target.closest('.chap').offsetTop - box.offsetTop - 4;
     actions({
       home: () => go('accueil'),
-      book(b) { view = +b.dataset.b; quest(); redraw(); },
+      book(b) {
+        if (bookOpen(+b.dataset.b)) { view = +b.dataset.b; quest(); return redraw(); }
+        toast('Termine l’histoire 1 pour ouvrir l’histoire 2 !');
+        $('.teaser').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'center' });
+      },
       lvl: b => playLevel(+b.dataset.ch, +b.dataset.l),
       story(b) {
         const i = +b.dataset.ch, c = CHAPTERS[i], beats = c.beats.slice(0, doneIn(i));
@@ -199,17 +207,18 @@
   }
 
   function free() {
-    const two = bookOpen(1), card = ([k, d]) => {
+    const two = bookOpen(1), shut = openDiffs().length < Object.keys(DIFFS).length, card = ([k, d]) => {
       const w = save.wins[k] || 0, open = diffOpen(k);
       return `<button class="diff" data-a="play" data-d="${k}" ${open ? '' : 'disabled'}><span class="vial">${hues(d).map(c => `<i style="background:${COLORS[c][1]}"></i>`).join('')}</span>
-        <span><b>${d.name}</b>${open ? d.txt : `Réussis le niveau ${d.at[1] + 1} du chapitre ${chNo(d.at[0])}${d.mix ? ' de l’histoire 2' : ' de la quête'}`}${w ? `<br>${w} réussie${w > 1 ? 's' : ''}` : ''}</span>${open ? '' : ico('lock')}</button>`;
+        <span><b>${d.name}</b>${open ? d.txt : d.mix && !two ? 'Termine d’abord l’histoire 1' : `Réussis le niveau ${d.at[1] + 1} du chapitre ${chNo(d.at[0])} de l’histoire ${d.mix ? 2 : 1}`}${w ? `<br>${w} réussie${w > 1 ? 's' : ''}` : ''}</span>${open ? '' : ico('lock')}</button>`;
     };
     const list = mix => Object.entries(DIFFS).filter(e => !!e[1].mix === mix).map(card).join('');
-    app.innerHTML = `<main class="screen">${bar('Choisis ta difficulté')}<div class="free scroll">${two ? '<h3>Trier</h3>' : ''}${list(false)}${two ? `<h3>Mélanger</h3>${list(true)}` : ''}
+    app.innerHTML = `<main class="screen">${bar('Choisis ta difficulté')}<div class="free scroll">${shut ? `<div class="invite">${LUMA}<p>Avance dans la quête pour ouvrir les modes fermés !<button class="link" data-a="quest">Aller à la quête</button></p></div>` : ''}<h3>Trier</h3>${list(false)}<h3>Mélanger</h3>${list(true)}
       <button class="switch" role="switch" aria-checked="${save.mystery}" data-a="mys"><span>Couches mystère<small>Les couleurs du dessous sont cachées</small></span><i></i></button></div></main>`;
     actions({
       home: () => go('accueil'),
       mys(b) { save.mystery = !save.mystery; store(); b.setAttribute('aria-checked', save.mystery); },
+      quest: () => go('quete'),
       play: b => startFree(b.dataset.d)
     });
   }

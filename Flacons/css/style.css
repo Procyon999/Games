@@ -99,6 +99,9 @@ h1, h2, h3 { line-height: 1.1; font-weight: 800; text-wrap: balance; }
 .books button { min-height: 48px; padding: 4px 8px; border-radius: 12px; font-size: 16px; font-weight: 700; line-height: 1.15; color: var(--cream); text-shadow: 0 2px 2px rgba(25,8,0,.8); background: linear-gradient(rgba(255,214,150,.12), rgba(50,18,2,.4)), var(--wood) 30% 60% / 620px; box-shadow: var(--carved); }
 .books button[aria-pressed=true] { color: #40230a; text-shadow: 0 1px 0 rgba(255,246,205,.7); background: linear-gradient(#ffe695, #f6bf4a 48%, #d98f25); }
 
+.books button.shut { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--mist); filter: grayscale(.7) brightness(.72); }
+.books .ico { width: 20px; height: 20px; }
+
 /* Recettes de mélange, au-dessus du plateau */
 .recipes { flex: none; position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; padding: 4px 10px 0; }
 .recipes span { display: flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 10px; font-size: 16px; font-weight: 800; line-height: 1; color: var(--ink); background: var(--parchment); box-shadow: 0 0 0 1.5px var(--gold-dark), 0 2px 5px rgba(10,3,0,.5); }
@@ -109,6 +112,9 @@ h1, h2, h3 { line-height: 1.1; font-weight: 800; text-wrap: balance; }
 .recipes b { min-width: 20px; margin-left: 2px; font-size: 16px; color: var(--honey-deep); }
 
 /* Partie libre */
+.invite { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 14px; background: var(--parchment); color: var(--ink); box-shadow: 0 0 0 2px var(--gold-dark), 0 0 0 3.5px var(--gold); }
+.invite .luma { flex: none; width: 54px; height: 54px; }
+.invite .link { display: block; margin: 0; padding: 0; color: inherit; font-weight: 800; }
 .free h3 { flex: none; color: #ffe3a0; font-size: 21px; text-shadow: 0 2px 3px #1a0a02; margin: 4px 0 -8px; }
 .free { flex: 1; min-height: 0; padding: 8px 18px 28px; display: flex; flex-direction: column; gap: 18px; }
 .diff { flex: none; display: flex; align-items: center; gap: 16px; text-align: left; padding: 12px 18px; border-radius: 14px; background: linear-gradient(100deg, rgba(255,214,150,.16), rgba(45,16,2,.4)), var(--wood) 0 30% / 760px; color: var(--cream); text-shadow: 0 2px 2px rgba(25,8,0,.85); box-shadow: var(--carved); }

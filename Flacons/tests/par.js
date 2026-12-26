@@ -118,7 +118,7 @@ async function main() {
     // déblocage : le niveau 3 du chapitre 2 ouvre le mode Moyen, une seule fois
     const locked = () => pg.$$eval('.diff:disabled', a => a.length);
     await boot(seed(7, 2)); await pg.evaluate(() => { location.hash = 'libre'; }); await wait(200); await shot('verrous');
-    console.log('modes fermés (3 attendus)', await locked());
+    console.log('modes fermés (7 attendus)', await locked());
     await pg.evaluate(() => { location.hash = 'quete'; }); await wait(200); await tap('.node.next'); await wait(200); await play();
     await pg.reload(); await wait(2700); await shot('fete'); // la fête survit à une fermeture du jeu
     await vp(740, 360); await wait(700); await shot('feteLand'); await vp(320, 568); await wait(700); await shot('fetePetit'); await vp(375, 667);
@@ -126,11 +126,12 @@ async function main() {
     await tap('[data-do=try]'); await wait(300);
     console.log('essai du mode', (await st()).current.diff, 'fête close', (await st()).party === null);
     await pg.evaluate(() => { location.hash = 'libre'; }); await wait(200);
-    console.log('modes fermés (2 attendus)', await locked(), 'pas de seconde fête', !(await pg.$('#modal.party')));
+    console.log('modes fermés (6 attendus)', await locked(), 'pas de seconde fête', !(await pg.$('#modal.party')));
   } else {
     await boot(Object.assign(seed(5, 1), { wins: { difficile: 1 } })); await shot('home'); await tap('[data-a=quest]'); await wait(200); await shot('gate');
+    await tap('.books .shut'); await wait(900); await shot('histoire2'); console.log('histoire 2 fermée', await pg.$eval('#toast', e => e.textContent), (await pg.$$('.teaser')).length === 1);
     await pg.evaluate(() => { location.hash = 'libre'; }); await wait(300); await shot('free');
-    await tap('[data-a=mys]'); await tap('.diff:nth-child(3)'); await wait(400); await shot('freeM');
+    await tap('[data-a=mys]'); await tap('[data-d=difficile]'); await wait(400); await shot('freeM');
     const g0 = (await st()).current, m = L.solve(g0.t)[0];
     await mv(m[0], m[1]); await wait(1300); await tap('[data-a=undo]'); await wait(200);
     const g1 = (await st()).current;
