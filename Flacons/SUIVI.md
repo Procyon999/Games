@@ -1,6 +1,6 @@
 # Flacons : suivi du projet
 
-Dernière mise à jour : 22 décembre 2026
+Dernière mise à jour : 26 décembre 2026
 
 ## En bref
 
@@ -14,9 +14,11 @@ C'est un jeu web installable (PWA) en HTML, CSS et JavaScript simples : ni frame
 ## Ce qui est fait
 
 - **Partie libre :** Facile (4 couleurs), Moyen (6), Difficile (8), Expert (10), avec l'option « couches mystère ». Énigmes générées au hasard, avec solution garantie.
-- **Quête :** 6 chapitres de 5 niveaux, une histoire, des décors qui se recolorent, 1 à 3 étoiles par niveau, 8 rangs.
+- **Quête :** 7 chapitres de 5 niveaux, une histoire, des décors qui se recolorent, 1 à 3 étoiles par niveau, 9 rangs.
 - **Aides :** annulation illimitée, 3 indices, 1 flacon supplémentaire.
-- **Réglages :** sons, symboles sur les couleurs, effacement de la progression.
+- **Réglages :** musique, bruitages, symboles sur les couleurs, effacement de la progression.
+- **Style graphique « atelier d'alchimiste » :** verre, liquides pailletés, râtelier et table en bois, rayons de soleil. Tout est dessiné par le code, sauf la texture de bois.
+- **Musique et bruitages :** trois morceaux à tour de rôle, sur tous les écrans. Bruitages de verre, d'eau, de liège et de bois, accordés sur la musique.
 - **Sauvegarde** de la progression et de la partie en cours, et jeu hors connexion.
 
 ## Organisation
@@ -28,9 +30,12 @@ Le dépôt `Game` peut accueillir plusieurs jeux : un dossier autonome par jeu. 
 | `index.html` | Page du jeu. Ne pas déplacer : l'adresse en ligne en dépend |
 | `js/story.js` | Textes, niveaux, étoiles requises par chapitre, rangs, décors, Luma |
 | `js/logic.js` | Règles, générateur d'énigmes, solveur, calcul des étoiles |
-| `js/game.js` | Écrans, dessin et animation des flacons, sons, sauvegarde |
+| `js/art.js` | Dessin : flacons, liquides, bois, lumière, couleurs du jeu |
+| `js/game.js` | Écrans, animations, sauvegarde |
+| `js/audio.js` | Musique (liste `TRACKS`, volumes en haut du fichier) et bruitages |
+| `musics/` | Les trois morceaux |
 | `css/style.css` | Apparence |
-| `fonts/`, `icons/` | Police et icônes |
+| `fonts/`, `icons/`, `img/` | Police (Vollkorn, licence libre OFL), icônes, texture de bois |
 | `manifest.webmanifest` | Nom et icônes de l'application installée |
 | `sw.js` | Fonctionnement hors connexion. Ne pas déplacer |
 | `tests/` | Tests automatiques (ne font pas partie du jeu) |
@@ -38,7 +43,7 @@ Le dépôt `Game` peut accueillir plusieurs jeux : un dossier autonome par jeu. 
 
 Réglages courants :
 
-- **Difficulté d'un niveau :** `levels` dans `story.js`. `c` = nombre de couleurs (10 au maximum), `m: 1` = couches mystère.
+- **Difficulté d'un niveau :** `levels` dans `story.js`. `c` = nombre de couleurs (12 au maximum), `m: 1` = couches mystère, `s` = numéro d'une énigme choisie pour sa difficulté (chapitre 7).
 - **Étoiles pour ouvrir un chapitre :** `gate` dans `story.js`.
 - **Difficultés de la partie libre :** `DIFFS` dans `game.js`.
 - **Sévérité des étoiles :** `limits` dans `logic.js`.
@@ -57,19 +62,23 @@ npm install --no-save puppeteer-core
 npm test
 ```
 
-Ils jouent les niveaux 6 à 30 et vérifient l'annulation, les aides, plusieurs tailles d'écran et le mode hors connexion. Les captures vont dans `tests/captures`.
+Ils jouent les niveaux 6 à 35 et vérifient l'annulation, les aides, plusieurs tailles d'écran et le mode hors connexion. Les captures vont dans `tests/captures`.
 
 Publier : faire un commit, puis un push sur `main`. GitHub Pages met le site à jour en une à deux minutes. Fermer puis rouvrir le jeu sur le téléphone, avec une connexion, pour avoir la nouvelle version.
 
 ## À savoir avant de modifier
 
 - **Ne pas changer sans raison** la clé `flacons.v1` (`game.js`) : la progression des enfants serait perdue.
+- **Difficulté mesurée** (part des parties gagnées par un joueur simulé qui joue au hasard « raisonnable ») : chapitres 1 à 4 entre 35 et 100 %, chapitre 5 entre 12 et 49 %, chapitre 6 entre 5 et 24 %, chapitre 7 de 4 % à 0,4 %.
 - **Énigmes de la quête :** elles sont toujours les mêmes, car leur graine dépend du chapitre et du niveau. Modifier le générateur ou `c` change les énigmes, pas les étoiles déjà gagnées.
-- **Nombre de niveaux :** « 5 par chapitre » et « 90 étoiles » sont écrits en dur à plusieurs endroits de `game.js`.
+- **Nombre de niveaux :** « 5 par chapitre » est écrit en dur à plusieurs endroits de `game.js`.
 - **Nouveau fichier du jeu :** l'ajouter à la liste `FILES` de `sw.js`, sinon il manquera hors connexion.
 - **Autres jeux du dépôt :** ils partagent le même espace de stockage dans le navigateur. Donner à chacun sa propre clé de sauvegarde et son propre nom de cache (ici `flacons.v1` et `flacons-…`).
 - **Étoiles :** le seuil vient d'une bonne solution trouvée par le solveur, pas forcément la plus courte.
 - **Progression :** elle reste sur chaque appareil. Rien n'est partagé entre téléphones, et effacer les données du navigateur l'efface aussi.
+- **Bouchon :** il signale un flacon terminé. Ne pas en mettre ailleurs dans une partie.
+- **Musique :** la page télécharge un morceau (environ 3 Mo) quand son tour vient, puis le garde pour jouer hors connexion. Pour en remplacer un, changer aussi son nom de fichier. Un nouveau morceau sonnera juste avec les bruitages s'il est en si♭ ou mi♭ majeur (ou sol ou do mineur).
+- **Couches mystère :** les reflets sur la table ne montrent que les couleurs visibles, sinon ils trahiraient l'énigme.
 - **Dépôt public :** ne jamais y mettre de prénom, de photo ou d'information personnelle.
 
 ## Reste à vérifier
@@ -86,4 +95,4 @@ Rien n'est décidé, à choisir selon les retours des enfants.
 - [ ] Un défi du jour, identique pour tous
 - [ ] Des flacons ou décors à débloquer avec les étoiles
 - [ ] De nouveaux chapitres
-- [ ] Une musique d'ambiance
+

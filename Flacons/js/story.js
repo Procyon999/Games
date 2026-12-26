@@ -3,7 +3,8 @@
 (function (root) {
   'use strict';
 
-  // c = nombre de couleurs, m = couches mystère (cachées tant qu'on ne les découvre pas)
+  // c = nombre de couleurs (12 au maximum), m = couches mystère (cachées tant qu'on ne les découvre pas)
+  // s = énigme précise, choisie pour sa difficulté (sans s, elle dépend du chapitre et du niveau)
   const CHAPTERS = [
     {
       title: 'Le grenier d’Ambroise', gate: 0, tint: ['#1d4a52', '#0e2a33'],
@@ -100,22 +101,51 @@
         'Tu tends le dernier flacon à la Brume. Elle hésite… puis elle sourit.'
       ],
       outro: 'La Brume devient un immense arc-en-ciel au-dessus de Prisma. Elle n’était pas méchante, elle se sentait seule. Ambroise te confie son grimoire : « Il est à toi, désormais. » Bravo, tu as sauvé les couleurs !'
+    },
+    {
+      title: 'Le jardin des étoiles', gate: 60, tint: ['#2c3f7a', '#0d1433'],
+      levels: [{ c: 10, s: 7799 }, { c: 11, s: 7828 }, { c: 11, m: 1, s: 8792 }, { c: 12, s: 7812 }, { c: 12, m: 1, s: 8850 }],
+      intro: [
+        'Un mois a passé. Un soir, le ciel de Prisma reste vide : plus de lune, plus d’étoiles. La Brume arrive, toute gênée : « J’ai voulu peindre la nuit… et j’ai tout renversé. »',
+        'Dans le grimoire, une page cachée s’ouvre : le jardin des étoiles, là où Ambroise range le blanc de lune et le noir de nuit. « Ce sont ses mélanges les plus difficiles », murmure Luma. « Prends ton temps, et réfléchis avant de verser. »'
+      ],
+      beats: [
+        'Une étoile se rallume, puis une autre. La Brume applaudit avec ses petits nuages.',
+        'Le noir de nuit reprend sa place. Safran bâille : enfin une vraie nuit pour dormir !',
+        'Le vieux télescope se redresse et montre une constellation inconnue. Elle a la forme d’un flacon.',
+        'Ondine traverse le ciel, la lune posée sur le dos : « Pardon pour le retard ! »',
+        'La dernière étoile s’allume. Ambroise lève les yeux : « Celle-ci, elle portera ton nom. »'
+      ],
+      outro: 'La nuit brille comme jamais au-dessus de Prisma. La Brume a enfin son tableau, et tous tes amis sont venus le regarder. Même Ambroise n’avait jamais réussi ces mélanges. Bravo, tu es une légende jusque dans les étoiles !'
     }
   ];
 
-  // Rangs du joueur selon le total d'étoiles (90 au maximum)
+  // Rangs du joueur selon le total d'étoiles (3 par niveau)
   const RANKS = [
     { at: 0, name: 'Goûte-gouttes' }, { at: 5, name: 'Rince-fioles' }, { at: 12, name: 'Trie-couleurs' },
     { at: 21, name: 'Souffle-bulles' }, { at: 32, name: 'Mage des mélanges' }, { at: 45, name: 'Chef des potions' },
-    { at: 60, name: 'Garde des couleurs' }, { at: 78, name: 'Légende de Prisma' }
+    { at: 60, name: 'Garde des couleurs' }, { at: 78, name: 'Légende de Prisma' }, { at: 95, name: 'Astre de Prisma' }
   ];
 
   /* ---------- Décors (SVG 400 x 220) ---------- */
   const el = (n, a) => `<${n} ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`;
-  const p = (d, fill, x) => el('path', Object.assign({ d, fill }, x));
-  const c = (cx, cy, r, fill, x) => el('circle', Object.assign({ cx, cy, r, fill }, x));
-  const r = (x, y, width, height, fill, rx) => el('rect', { x, y, width, height, fill, rx: rx || 0 });
-  const bottle = (x, y, col) => r(x + 6, y - 34, 8, 12, '#e8f4ee') + r(x, y - 24, 20, 24, '#e8f4ee', 6) + r(x + 2, y - 15, 16, 13, col, 4) + r(x + 5, y - 38, 10, 5, '#a86a3a', 2);
+  /* Chaque aplat de couleur devient un dégradé éclairé d'en haut à gauche.
+     Les dégradés utiles sont notés dans `defs` pendant le dessin d'un décor. */
+  let defs = {}, uid = 0;
+  const tone = (h, f) => '#' + [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).map(v => Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)).toString(16).padStart(2, '0')).join('');
+  function lit(kind, col) {
+    if (!/^#[0-9a-f]{6}$/i.test(col)) return col;
+    const id = `s${uid}${kind}${col.slice(1)}`;
+    const stops = [[0, tone(col, 0.32)], [0.45, col], [1, tone(col, -0.42)]].map(q => `<stop offset="${q[0]}" stop-color="${q[1]}"/>`).join('');
+    defs[id] = kind === 'c' ? `<radialGradient id="${id}" cx=".34" cy=".28" r=".8">${stops}</radialGradient>` : `<linearGradient id="${id}" x1="0" y1="0" x2="${kind === 'r' ? 1 : 0.35}" y2="1">${stops}</linearGradient>`;
+    return `url(#${id})`;
+  }
+  const p = (d, fill, x) => el('path', Object.assign({ d, fill: lit('p', fill) }, x));
+  const c = (cx, cy, r, fill, x) => el('circle', Object.assign({ cx, cy, r, fill: r < 5 ? fill : lit('c', fill) }, x));
+  const r = (x, y, width, height, fill, rx) => el('rect', { x, y, width, height, fill: lit('r', fill), rx: rx || 0 });
+  const bottle = (x, y, col) => `<path d="M${x + 7} ${y - 38}v8q0 4-5 7-2 2-2 5v14q0 4 10 4t10-4v-14q0-3-2-5-5-3-5-7v-8z" fill="#fff" fill-opacity=".2" stroke="#f6f0dc" stroke-opacity=".75"/>`
+    + p(`M${x + 1.5} ${y - 15}q8.500 3 17 0v11q0 3-8.500 3t-8.500-3z`, col) + `<ellipse cx="${x + 10}" cy="${y - 15}" rx="8.500" ry="1.800" fill="${tone(col, 0.5)}"/><path d="M${x + 4} ${y - 18}v13" stroke="#fff" stroke-opacity=".75" stroke-width="1.500" stroke-linecap="round"/>`
+    + r(x + 6, y - 43, 8, 7, '#c08a50', 1.5);
   const stars = '<g fill="#fff3c4">' + [[40, 30], [90, 58], [150, 22], [230, 44], [300, 20], [360, 60], [330, 95], [20, 90]].map(s => `<circle cx="${s[0]}" cy="${s[1]}" r="1.8"/>`).join('') + '</g>';
 
   const tree = (x, y, s, col) => r(x - 4 * s, y - 30 * s, 8 * s, 32 * s, '#7b4a2b') + c(x, y - 52 * s, 30 * s, col) + c(x - 18 * s, y - 38 * s, 20 * s, col) + c(x + 18 * s, y - 38 * s, 20 * s, col);
@@ -147,13 +177,34 @@
       + [['#e6394a', 128], ['#ff8a1f', 118], ['#ffd23a', 108], ['#1fa35c', 98], ['#2b62e3', 88], ['#8a4de0', 78]].map(a => c(200, 200, a[1] + 40, 'none', { stroke: a[0], 'stroke-width': 10 })).join('')
       + r(172, 78, 56, 142, '#c9b6e4') + p('M162 80 L200 28 L238 80z', '#e6394a') + r(190, 96, 20, 28, '#ffe28a', 10) + r(190, 146, 20, 28, '#ffe28a', 10)
       + '<g fill="#fff">' + [[60, 196, 34], [104, 204, 26], [20, 206, 28], [300, 200, 30], [342, 192, 36], [386, 206, 26], [200, 218, 30], [150, 216, 22], [252, 216, 24]].map(a => `<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/>`).join('') + '</g>'
-      + c(332, 190, 3, '#443a7c') + c(352, 190, 3, '#443a7c') + p('M334 200 q8 8 16 0', 'none', { stroke: '#443a7c', 'stroke-width': 2.5, 'stroke-linecap': 'round' })
+      + c(332, 190, 3, '#443a7c') + c(352, 190, 3, '#443a7c') + p('M334 200 q8 8 16 0', 'none', { stroke: '#443a7c', 'stroke-width': 2.5, 'stroke-linecap': 'round' }),
+    () => r(0, 0, 400, 220, '#22336f') + p('M-20 150 Q120 20 420 40 L420 90 Q180 70 20 200z', '#4a55a0', { opacity: 0.45 }) + stars
+      + c(318, 56, 27, '#fff1c2') + c(309, 49, 4.5, '#e6d29a') + c(327, 64, 3.5, '#e6d29a') + c(322, 44, 2.5, '#e6d29a')
+      // constellation en forme de flacon
+      + p('M186 26 H206 V48 L220 64 V104 H172 V64 L186 48z', 'none', { stroke: '#ffe9a8', 'stroke-width': 1.2, 'stroke-dasharray': '3 3' })
+      + [[186, 26], [206, 26], [206, 48], [220, 64], [220, 104], [172, 104], [172, 64], [186, 48]].map(a => c(a[0], a[1], 5, '#ffe9a8', { opacity: 0.35 }) + c(a[0], a[1], 2.4, '#fffbe6')).join('')
+      + p('M0 172 Q110 132 220 168 T400 156 V220 H0z', '#28406a')
+      // observatoire
+      + r(52, 122, 76, 62, '#cdb9dc') + p('M46 124 a44 44 0 0 1 88 0z', '#c98a3a') + p('M88 92 L138 48 L150 62 L102 106z', '#7a5a9c') + p('M134 46 L142 39 L158 58 L150 66z', '#ffcf5a') + r(80, 148, 20, 36, '#6b3f2a', 10)
+      + p('M0 190 Q200 160 400 192 V220 H0z', '#1b5240')
+      // fleurs-étoiles
+      + [[168, 196, '#ffe28a'], [206, 200, '#ffffff'], [244, 194, '#ff86c8'], [30, 204, '#8becf7'], [146, 208, '#ff8a1f']].map(a => p(`M${a[0]} ${a[1]}v16`, 'none', { stroke: '#58c26a', 'stroke-width': 2.5 }) + p(`M${a[0]} ${a[1] - 11}l3 7 7.500.800 -5.500 5 1.500 7.500 -6.500 -3.800 -6.500 3.800 1.500 -7.500 -5.500 -5 7.500 -.800z`, a[2])).join('')
+      // la Brume, contente
+      + '<g fill="#fff" fill-opacity=".94">' + [[296, 182, 22], [324, 170, 28], [354, 180, 24], [326, 190, 24]].map(a => `<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/>`).join('') + '</g>'
+      + c(314, 170, 3, '#443a7c') + c(334, 170, 3, '#443a7c') + p('M316 180 q8 8 16 0', 'none', { stroke: '#443a7c', 'stroke-width': 2.5, 'stroke-linecap': 'round' })
   ];
 
   // Le décor passe du gris à la couleur selon la progression (0 à 1)
   function scene(i, progress) {
     const sat = 0.04 + 0.96 * Math.max(0, Math.min(1, progress));
-    return `<svg class="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="filter:saturate(${sat.toFixed(2)})">${SCENES[i]()}</svg>`;
+    defs = {}; uid++;
+    const art = SCENES[i](), id = 's' + uid;
+    const rays = [[-20, 60, 120, 210], [70, 130, 270, 350], [150, 185, 400, 460]].map(q => `<path d="M${q[0]} 0H${q[1]}L${q[3]} 220H${q[2]}z" fill="url(#${id}ray)"/>`).join('');
+    const dust = Array.from({ length: 34 }, (_, n) => `<circle cx="${(n * 97 + 13) % 400}" cy="${(n * 61 + 7) % 220}" r="${0.5 + n % 4 * 0.35}" opacity="${0.25 + n % 5 * 0.13}"/>`).join('');
+    return `<svg class="scene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="filter:saturate(${sat.toFixed(2)})"><defs>${Object.values(defs).join('')}
+      <linearGradient id="${id}ray" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#ffeebb" stop-opacity=".42"/><stop offset="1" stop-color="#ffeebb" stop-opacity="0"/></linearGradient>
+      <radialGradient id="${id}vig" cx=".4" cy=".35" r=".8"><stop offset=".45" stop-color="#1a0b03" stop-opacity="0"/><stop offset="1" stop-color="#1a0b03" stop-opacity=".62"/></radialGradient></defs>
+      ${art}${rays}<g fill="#fff3cc">${dust}</g><rect width="400" height="220" fill="url(#${id}vig)"/></svg>`;
   }
 
   // Luma, la luciole
