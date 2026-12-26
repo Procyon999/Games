@@ -43,7 +43,7 @@ async function main() {
     await pg.reload(); await wait(300);
   };
   const seed = (n, x) => {
-    const o = { stars: {}, seen: {}, sound: true, book2: n > 35 || (n === 35 && x < 3) ? 1 : 0 };
+    const o = { stars: {}, seen: {}, sound: true, book2: n >= 20 ? 1 : 0 };
     for (let i = 0; i < n; i++) o.stars[Math.floor(i / 5) + '-' + i % 5] = x;
     for (let c = 0; c * 5 < n; c++) o.seen[c] = 1;
     return o;
@@ -68,14 +68,26 @@ async function main() {
     }
     const s = (await st()).stars;
     console.log(J, Object.keys(s).length, 'niveaux, etoiles jouees', Object.values(s).slice(a, z).join(''), 'modes ouverts', fetes.join(' '));
-    if (z % 35 === 0) { // fin d'une histoire : épilogue, grande fête, puis la carte de la seconde histoire
+    if (z % 35 === 0) { // fin d'une histoire : épilogue, grande fête, puis la carte
       await tap('[data-do=next]'); await wait(150); await shot('fin' + z); await tap('[data-do=next]'); await wait(300);
       console.log(J, 'grande fête', (await st()).party); await shot('grandeFete' + z);
       await tap('[data-do=map]'); await wait(300); await shot('carte' + z);
       console.log(J, 'une seule fois', (await st()).party === null, 'histoires affichées', (await pg.$$('.books button')).length);
     }
+  } else if (J === 12) {
+    // la bifurcation : fin du chapitre 4, puis au choix l'une ou l'autre histoire
+    await boot(seed(19, 3)); await tap('[data-a=quest]'); await wait(300); await shot('avantFourche'); await tap('.node.next'); await wait(200); await play();
+    await tap('[data-do=next]'); await wait(150); await tap('[data-do=next]'); await wait(2500); await shot('fourche');
+    console.log('bifurcation', (await st()).party); await tap('[data-do=next]'); await wait(300);
+    console.log('suite de l’histoire 1', await pg.$eval('#modal h2', e => e.textContent));
+    await pg.evaluate(() => { location.hash = 'quete'; }); await wait(300); await pg.$eval('.teaser', e => e.scrollIntoView({ block: 'center' })); await wait(100); await shot('deuxChemins');
+    await tap('.teaser [data-a=book]'); await wait(200); console.log('histoire 2', await pg.$eval('.bar h2', e => e.textContent), (await pg.$$('.node:not(:disabled)')).length, 'niveau ouvert');
+    await pg.reload(); await wait(200); await tap('[data-a=quest]'); await wait(200); console.log('histoire retenue', (await st()).view === 1);
+    // histoire 2 finie en premier
+    const only2 = seed(20, 3); for (let i = 35; i < 70; i++) only2.stars[Math.floor(i / 5) + '-' + i % 5] = 3;
+    await boot(only2); await wait(1500); await shot('fin2dabord'); console.log('histoire 2 finie d’abord :', await pg.$eval('#modal .center', e => e.textContent)); await tap('[data-do=map]'); await wait(300); console.log('retour histoire 1', (await st()).view === 0);
   } else if (J === 11) {
-    // première histoire déjà finie avec l'ancienne version : la seconde s'ouvre au démarrage
+    // chapitre 4 déjà passé avec l'ancienne version : la seconde histoire s'ouvre au démarrage
     await boot(Object.assign(seed(35, 3), { book2: undefined })); await wait(2600); await shot('ouverture');
     await vp(740, 360); await wait(500); await shot('ouvertureLand'); await vp(375, 667); await wait(100);
     await tap('[data-do=map]'); await wait(300);

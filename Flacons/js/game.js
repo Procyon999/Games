@@ -33,9 +33,10 @@
   const chapDone = ch => doneIn(ch) === CHAPTERS[ch].levels.length;
   // Chaque histoire compte ses propres étoiles pour ouvrir ses chapitres
   const PER_BOOK = 7, bookOf = ch => CHAPTERS[ch].book, chNo = ch => ch % PER_BOOK + 1;
-  const bookOpen = b => b === 0 || chapDone(b * PER_BOOK - 1);
+  // Le chemin se sépare après le chapitre 4 de l'histoire 1 : l'histoire 2 s'ouvre, la première continue
+  const FORK = 3, bookOpen = b => b === 0 || chapDone(FORK), bookDone = b => chapDone(b * PER_BOOK + PER_BOOK - 1);
   const bookStars = b => Object.entries(save.stars).reduce((n, [k, s]) => n + (bookOf(parseInt(k, 10)) === b ? s : 0), 0);
-  const chapOpen = ch => ch === 0 || (chapDone(ch - 1) && bookStars(bookOf(ch)) >= CHAPTERS[ch].gate);
+  const chapOpen = ch => ch % PER_BOOK === 0 ? bookOpen(bookOf(ch)) : (chapDone(ch - 1) && bookStars(bookOf(ch)) >= CHAPTERS[ch].gate);
   const levelOpen = (ch, l) => chapOpen(ch) && (l === 0 || !!save.stars[lid(ch, l - 1)]);
   const maxStars = () => 3 * CHAPTERS.reduce((n, c) => n + (bookOpen(c.book) ? c.levels.length : 0), 0);
   /* Partie libre : une difficulté s'ouvre quand on réussit, dans la quête, un premier niveau
@@ -50,10 +51,14 @@
   // Fin d'une histoire : à fêter une seule fois (y compris si elle était déjà finie avant cette version)
   function checkBooks() {
     if (save.party) return;
-    if (chapDone(PER_BOOK - 1) && !save.book2) save.party = 'livre2';
-    else if (chapDone(CHAPTERS.length - 1) && !save.fin) save.party = 'fin';
+    if (bookOpen(1) && !save.book2) save.party = 'livre2';
+    else if (bookDone(0) && !save.fin1) save.party = 'fin1';
+    else if (bookDone(1) && !save.fin) save.party = 'fin';
   }
-  let view = null; // histoire affichée sur la carte
+  if (save.fin1 == null) save.fin1 = bookDone(0) ? 1 : 0; // déjà fêtée dans une version précédente
+  // Histoire affichée sur la carte : la dernière jouée
+  let view = save.view != null ? save.view : bookOpen(1) && (bookDone(0) || bookStars(1)) ? 1 : 0;
+  const setView = b => { view = save.view = b; store(); };
   function rankOf(n) { let i = 0; while (i + 1 < RANKS.length && n >= RANKS[i + 1].at) i++; return i; }
 
   /* ---------- Sons (voir audio.js) ---------- */
@@ -125,7 +130,7 @@
         reset() {
           openModal(`<div class="card-body"><h2>Tout effacer ?</h2><p class="center">Les étoiles, le rang et l’histoire repartiront de zéro. On ne pourra pas revenir en arrière.</p>
             <button class="btn" data-do="no">Non, je garde tout</button><button class="btn line" data-do="yes">Oui, tout effacer</button></div>`,
-            { no: settings, yes() { Object.assign(save, { stars: {}, seen: {}, wins: {}, current: null, party: null, book2: 0, fin: 0 }); G = null; view = null; store(); closeModal(); go('accueil'); } }, closeModal);
+            { no: settings, yes() { Object.assign(save, { stars: {}, seen: {}, wins: {}, current: null, party: null, book2: 0, fin: 0, fin1: 0, view: 0 }); G = null; view = 0; store(); closeModal(); go('accueil'); } }, closeModal);
         } }, closeModal);
   }
 
@@ -166,7 +171,7 @@
   const bar = t => `<header class="bar"><button class="round" data-a="home" aria-label="Retour">${ico('back')}</button><h2>${t}</h2></header>`;
 
   function quest() {
-    if (view == null || !bookOpen(view)) view = bookOpen(1) ? 1 : 0;
+    if (!bookOpen(view)) setView(0);
     let nextId = null;
     const cards = CHAPTERS.map((c, i) => {
       if (c.book !== view) return '';
@@ -183,19 +188,21 @@
       }).join('');
       return `<section class="chap"><div class="chap-art">${scene(i, doneIn(i) / 5)}</div><div class="chap-body"><p>Chapitre ${chNo(i)}</p><h3>${c.title}</h3><div class="nodes">${nodes}</div>
         ${save.seen[i] ? `<button class="link" data-a="story" data-ch="${i}">Relire l’histoire</button>` : ''}</div></section>`;
-    }).join('');
-    // la seconde histoire, encore fermée, attend au bout de la carte
-    const done1 = CHAPTERS.reduce((n, c, i) => n + (c.book === 0 ? doneIn(i) : 0), 0);
-    const teaser = bookOpen(1) ? '' : `<section class="chap locked teaser"><div class="chap-art">${scene(PER_BOOK, 0)}</div><div class="chap-body"><p>Histoire 2</p><h3>${BOOKS[1]}</h3>
-      <p>${ico('lock')}<span>Termine l’histoire 1 pour l’ouvrir et apprendre à mélanger les couleurs. Niveaux réussis : ${done1} sur ${PER_BOOK * 5}.</span></p></div></section>`;
-    app.innerHTML = `<main class="screen">${bar(BOOKS[view])}${rankHTML()}<nav class="books">${BOOKS.map((t, b) => `<button data-a="book" data-b="${b}" aria-pressed="${b === view}"${bookOpen(b) ? '' : ' class="shut"'}>${bookOpen(b) ? '' : ico('lock')}Histoire ${b + 1}</button>`).join('')}</nav><div class="chapters scroll">${cards}${teaser}</div></main>`;
-    const target = $('.node.next') || $('.chap.locked'), box = $('.chapters');
+    });
+    // la bifurcation, sur la carte de l'histoire 1, juste après le chapitre 4
+    const done1 = CHAPTERS.reduce((n, c, i) => n + (i <= FORK ? doneIn(i) : 0), 0), body = `<p>Un autre chemin : histoire 2</p><h3>${BOOKS[1]}</h3>`;
+    if (view === 0) cards.splice(FORK + 1, 0, bookOpen(1)
+      ? `<section class="chap teaser"><div class="chap-art">${scene(PER_BOOK, 1)}</div><div class="chap-body">${body}<button class="btn" data-a="book" data-b="1">Prendre ce chemin</button></div></section>`
+      : `<section class="chap locked teaser"><div class="chap-art">${scene(PER_BOOK, 0)}</div><div class="chap-body">${body}
+      <p>${ico('lock')}<span>Termine le chapitre ${FORK + 1} de l’histoire 1 pour l’ouvrir et apprendre à mélanger les couleurs. Niveaux réussis : ${done1} sur ${(FORK + 1) * 5}.</span></p></div></section>`);
+    app.innerHTML = `<main class="screen">${bar(BOOKS[view])}${rankHTML()}<nav class="books">${BOOKS.map((t, b) => `<button data-a="book" data-b="${b}" aria-pressed="${b === view}"${bookOpen(b) ? '' : ' class="shut"'}>${bookOpen(b) ? '' : ico('lock')}Histoire ${b + 1}</button>`).join('')}</nav><div class="chapters scroll">${cards.join('')}</div></main>`;
+    const target = $('.node.next') || $('.chap.locked:not(.teaser)'), box = $('.chapters');
     if (target) box.scrollTop = target.closest('.chap').offsetTop - box.offsetTop - 4;
     actions({
       home: () => go('accueil'),
       book(b) {
-        if (bookOpen(+b.dataset.b)) { view = +b.dataset.b; quest(); return redraw(); }
-        toast('Termine l’histoire 1 pour ouvrir l’histoire 2 !');
+        if (bookOpen(+b.dataset.b)) { setView(+b.dataset.b); quest(); return redraw(); }
+        toast(`Termine le chapitre ${FORK + 1} de l’histoire 1 pour ouvrir l’histoire 2 !`);
         $('.teaser').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'center' });
       },
       lvl: b => playLevel(+b.dataset.ch, +b.dataset.l),
@@ -210,7 +217,7 @@
     const two = bookOpen(1), shut = openDiffs().length < Object.keys(DIFFS).length, card = ([k, d]) => {
       const w = save.wins[k] || 0, open = diffOpen(k);
       return `<button class="diff" data-a="play" data-d="${k}" ${open ? '' : 'disabled'}><span class="vial">${hues(d).map(c => `<i style="background:${COLORS[c][1]}"></i>`).join('')}</span>
-        <span><b>${d.name}</b>${open ? d.txt : d.mix && !two ? 'Termine d’abord l’histoire 1' : `Réussis le niveau ${d.at[1] + 1} du chapitre ${chNo(d.at[0])} de l’histoire ${d.mix ? 2 : 1}`}${w ? `<br>${w} réussie${w > 1 ? 's' : ''}` : ''}</span>${open ? '' : ico('lock')}</button>`;
+        <span><b>${d.name}</b>${open ? d.txt : d.mix && !two ? `Termine d’abord le chapitre ${FORK + 1} de l’histoire 1` : `Réussis le niveau ${d.at[1] + 1} du chapitre ${chNo(d.at[0])} de l’histoire ${d.mix ? 2 : 1}`}${w ? `<br>${w} réussie${w > 1 ? 's' : ''}` : ''}</span>${open ? '' : ico('lock')}</button>`;
     };
     const list = mix => Object.entries(DIFFS).filter(e => !!e[1].mix === mix).map(card).join('');
     app.innerHTML = `<main class="screen">${bar('Choisis ta difficulté')}<div class="free scroll">${shut ? `<div class="invite">${LUMA}<p>Avance dans la quête pour ouvrir les modes fermés !<button class="link" data-a="quest">Aller à la quête</button></p></div>` : ''}<h3>Trier</h3>${list(false)}<h3>Mélanger</h3>${list(true)}
@@ -229,13 +236,14 @@
   /* Écran de félicitations : trois flacons posés sur la carte tirent leurs couleurs dans le ciel.
      `save.party` garde la difficulté à fêter, même si le jeu est fermé avant. */
   function celebrate(done) {
-    const k = save.party, d = DIFFS[k], big = k === 'livre2' || k === 'fin';
+    const k = save.party, d = DIFFS[k], ended = k === 'fin1' ? 0 : k === 'fin' ? 1 : null, big = k === 'livre2' || ended != null;
     if (!d && !big) return done();
-    const end = f => () => { save.party = null; if (k === 'livre2') save.book2 = 1; if (k === 'fin') save.fin = 1; store(); closeModal(); f(); };
-    const map = end(() => { view = 1; go('quete'); });
+    const end = f => () => { save.party = null; if (k === 'livre2') save.book2 = 1; if (k === 'fin1') save.fin1 = 1; if (k === 'fin') save.fin = 1; checkBooks(); store(); closeModal(); f(); };
+    const both = ended != null && bookDone(1 - ended);
+    const map = end(() => { setView(ended === 1 && !both ? 0 : 1); go('quete'); });
     const html = big
-      ? (k === 'fin' ? `<p class="center">Tu as terminé les deux histoires de Prisma. Toutes les couleurs te disent merci !</p><div class="levelup"><b>${BOOKS[1]}</b>Histoire terminée</div><button class="btn" data-do="map">Voir la carte</button>`
-        : `<p class="center">Tu as terminé la première histoire. Une nouvelle aventure commence :</p><div class="levelup"><b>${BOOKS[1]}</b>Mélange les liquides pour créer des couleurs</div><button class="btn" data-do="map">Découvrir l’histoire 2</button>`)
+      ? (ended != null ? `<p class="center">${both ? 'Tu as terminé les deux histoires de Prisma. Toutes les couleurs te disent merci !' : `Quelle aventure ! L’histoire ${2 - ended} t’attend encore.`}</p><div class="levelup"><b>${BOOKS[ended]}</b>Histoire ${ended + 1} terminée</div><button class="btn" data-do="map">${both ? 'Voir la carte' : `Aller à l’histoire ${2 - ended}`}</button>`
+        : `<p class="center">Au pied du volcan, le chemin se sépare ! Une porte secrète s’est ouverte :</p><div class="levelup"><b>${BOOKS[1]}</b>Mélange les liquides pour créer des couleurs</div><button class="btn" data-do="map">Découvrir l’histoire 2</button><button class="btn line" data-do="next">Continuer l’histoire 1</button>`)
       : `<p class="center">Tu as ouvert un nouveau mode en partie libre :</p><div class="levelup"><b>${d.mix ? 'Mélanges : ' + d.name.toLowerCase() : d.name}</b>${d.txt}</div>
         <button class="btn" data-do="next">Continuer la quête</button><button class="btn line" data-do="try">Essayer le mode ${d.name}</button>`;
     openModal(`<div class="card-body"><h2>Félicitations !</h2>${html}</div>`, { next: end(done), map, try: end(() => startFree(k)) });
@@ -310,7 +318,7 @@
   }
 
   function playLevel(ch, l) {
-    const lv = CHAPTERS[ch].levels[l]; view = bookOf(ch);
+    const lv = CHAPTERS[ch].levels[l]; setView(bookOf(ch));
     const run = () => start({ mode: 'quest', ch, l, c: lv.c, lv: lv.b && lv, m: !!lv.m, seed: lv.s || 7000 + ch * 100 + l });
     if (save.seen[ch]) return run();
     tellStory(ch, CHAPTERS[ch].intro, 0, 'C’est parti !', () => { save.seen[ch] = 1; store(); run(); });

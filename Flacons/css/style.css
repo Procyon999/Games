@@ -83,6 +83,7 @@ h1, h2, h3 { line-height: 1.1; font-weight: 800; text-wrap: balance; }
 .chap-body { padding: 12px 14px 16px; }
 .chap h3 { font-size: 23px; }
 .chap p { font-size: 16px; color: var(--ink-2); }
+.teaser .btn { margin-top: 10px; min-height: 52px; font-size: 19px; }
 .chap.locked .chap-body p { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
 .chap.locked .ico { flex: none; }
 .nodes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
