@@ -83,6 +83,14 @@
       undo: () => { [7, 5].forEach((n, i) => glass(note(n), i * 0.075, 0.08, 0.35)); bubble(0.02, 0.07, 700); bubble(0.09, 0.06, 520); },
       hint: () => [10, 12, 14, 13, 15].forEach((n, i) => bell(note(n), i * 0.065, 0.06, 0.8)), // Luma scintille
       extra: () => { woodKnock(0, 0.24, 170); glass(note(5), 0.015, 0.12, 0.9); glass(note(8), 0.12, 0.07, 0.8); },
+      // feu d'artifice : bouchon et goutte qui file, puis éclat de verre et pluie de paillettes
+      rocket: () => { const t = ac.currentTime; osc('sine', 260, t, 0.002, 0.07, 0.22, 900); osc('sine', 380, t + 0.03, 0.12, 0.45, 0.025, 1500); hiss(t, 0.05, 0.5, 0.025, 'bandpass', 2200, 1.5); },
+      burst(n) {
+        const t = ac.currentTime;
+        osc('sine', 150, t, 0.003, 0.2, 0.22, 60); hiss(t, 0.002, 0.28, 0.1, 'lowpass', 1100);
+        glass(note(5 + n % 6), 0, 0.09, 0.8);
+        for (let i = 0; i < 6; i++) glass(note(10 + Math.floor(rand(0, 8))), 0.1 + i * rand(0.05, 0.1), 0.018, 0.25);
+      },
       win(stars, rankUp) {
         [0, 2, 3, 5, 7, 8, 10].forEach((n, i) => bell(note(n), i * 0.085, 0.12, 1.4)); // harpe
         for (let i = 0; i < stars; i++) { glass(note([10, 12, 15][i]), 0.75 + i * 0.2, 0.11, 1.3); woodKnock(0.75 + i * 0.2, 0.08, 240); }

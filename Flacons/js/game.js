@@ -17,7 +17,7 @@
 
   /* ---------- Sauvegarde (sur le téléphone uniquement) ---------- */
   const KEY = 'flacons.v1';
-  const save = { stars: {}, seen: {}, wins: {}, sound: true, music: true, symbols: false, mystery: false, current: null };
+  const save = { stars: {}, seen: {}, wins: {}, sound: true, music: true, symbols: false, mystery: false, current: null, party: null };
   try { Object.assign(save, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* première partie */ }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* mode privé */ } };
 
@@ -29,6 +29,15 @@
   const chapOpen = ch => ch === 0 || (chapDone(ch - 1) && totalStars() >= CHAPTERS[ch].gate);
   const levelOpen = (ch, l) => chapOpen(ch) && (l === 0 || !!save.stars[lid(ch, l - 1)]);
   const MAX_STARS = 3 * CHAPTERS.reduce((n, c) => n + c.levels.length, 0);
+  /* Partie libre : une difficulté s'ouvre quand on réussit, dans la quête, un premier niveau
+     avec autant de couleurs. Facile est toujours ouverte, et une difficulté déjà gagnée le reste. */
+  for (const d of Object.values(DIFFS)) CHAPTERS.some((c, ch) => {
+    const l = c.levels.findIndex(v => v.c >= d.c);
+    if (l >= 0) d.at = [ch, l];
+    return l >= 0;
+  });
+  const diffOpen = k => k === 'facile' || !!save.wins[k] || !!save.stars[lid(...DIFFS[k].at)];
+  const openDiffs = () => Object.keys(DIFFS).filter(diffOpen);
   function rankOf(n) { let i = 0; while (i + 1 < RANKS.length && n >= RANKS[i + 1].at) i++; return i; }
 
   /* ---------- Sons (voir audio.js) ---------- */
@@ -67,7 +76,7 @@
     };
     $('.card', modal).focus({ preventScroll: true });
   }
-  function closeModal() { modal.hidden = true; modal.innerHTML = ''; }
+  function closeModal() { modal.hidden = true; modal.classList.remove('party'); modal.innerHTML = ''; }
 
   function tellStory(ch, pages, progress, end, done) {
     let i = 0;
@@ -87,6 +96,7 @@
     redraw = () => Art.backdrop(bg, {});
     if (h === 'quete') quest(); else if (h === 'libre') free(); else if (h === 'jeu' && G) game(); else home();
     redraw();
+    if (h !== 'jeu') celebrate(() => {}); // fête en attente, si la fenêtre de victoire a été quittée autrement
   }
 
   function settings() {
@@ -98,7 +108,7 @@
         reset() {
           openModal(`<div class="card-body"><h2>Tout effacer ?</h2><p class="center">Les étoiles, le rang et l’histoire repartiront de zéro. On ne pourra pas revenir en arrière.</p>
             <button class="btn" data-do="no">Non, je garde tout</button><button class="btn line" data-do="yes">Oui, tout effacer</button></div>`,
-            { no: settings, yes() { Object.assign(save, { stars: {}, seen: {}, wins: {}, current: null }); G = null; store(); closeModal(); go('accueil'); } }, closeModal);
+            { no: settings, yes() { Object.assign(save, { stars: {}, seen: {}, wins: {}, current: null, party: null }); G = null; store(); closeModal(); go('accueil'); } }, closeModal);
         } }, closeModal);
   }
 
@@ -170,17 +180,98 @@
 
   function free() {
     const cards = Object.entries(DIFFS).map(([k, d]) => {
-      const w = save.wins[k] || 0;
-      return `<button class="diff" data-a="play" data-d="${k}"><span class="vial">${COLORS.slice(0, d.c).map(c => `<i style="background:${c[1]}"></i>`).join('')}</span>
-        <span><b>${d.name}</b>${d.txt}${w ? `<br>${w} réussie${w > 1 ? 's' : ''}` : ''}</span></button>`;
+      const w = save.wins[k] || 0, open = diffOpen(k);
+      return `<button class="diff" data-a="play" data-d="${k}" ${open ? '' : 'disabled'}><span class="vial">${COLORS.slice(0, d.c).map(c => `<i style="background:${c[1]}"></i>`).join('')}</span>
+        <span><b>${d.name}</b>${open ? d.txt : `Réussis le niveau ${d.at[1] + 1} du chapitre ${d.at[0] + 1} de la quête`}${w ? `<br>${w} réussie${w > 1 ? 's' : ''}` : ''}</span>${open ? '' : ico('lock')}</button>`;
     }).join('');
     app.innerHTML = `<main class="screen">${bar('Choisis ta difficulté')}<div class="free scroll">${cards}
       <button class="switch" role="switch" aria-checked="${save.mystery}" data-a="mys"><span>Couches mystère<small>Les couleurs du dessous sont cachées</small></span><i></i></button></div></main>`;
     actions({
       home: () => go('accueil'),
       mys(b) { save.mystery = !save.mystery; store(); b.setAttribute('aria-checked', save.mystery); },
-      play: b => start({ mode: 'free', diff: b.dataset.d, c: DIFFS[b.dataset.d].c, m: save.mystery, seed: (Math.random() * 2 ** 32) >>> 0 })
+      play: b => startFree(b.dataset.d)
     });
+  }
+
+  const startFree = k => start({ mode: 'free', diff: k, c: DIFFS[k].c, m: save.mystery, seed: (Math.random() * 2 ** 32) >>> 0 });
+
+  /* Écran de félicitations : trois flacons posés sur la carte tirent leurs couleurs dans le ciel.
+     `save.party` garde la difficulté à fêter, même si le jeu est fermé avant. */
+  function celebrate(done) {
+    const k = save.party, d = DIFFS[k];
+    if (!d) return done();
+    const end = f => () => { save.party = null; store(); closeModal(); f(); };
+    openModal(`<div class="card-body"><h2>Félicitations !</h2><p class="center">Tu as ouvert un nouveau mode en partie libre :</p>
+      <div class="levelup"><b>${d.name}</b>${d.txt}</div>
+      <button class="btn" data-do="next">Continuer la quête</button><button class="btn line" data-do="try">Essayer le mode ${d.name}</button></div>`,
+      { next: end(done), try: end(() => startFree(k)) });
+    modal.classList.add('party');
+    const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); modal.prepend(c);
+    fireworks(c, $('.card', modal), d.c);
+    sfx('win', 0, true); if (save.sound) Sound.duck(7);
+  }
+  function fireworks(c, card, colors) {
+    const x = c.getContext('2d'), SHOT = 560, RISE = 620, LIFE = 1500, SHOTS = 12;
+    // les douze doses reprennent toutes les couleurs du mode débloqué
+    const fill = [0, 1, 2].map(f => [0, 1, 2, 3].map(i => (f + 3 * i) % colors));
+    const shots = Array.from({ length: SHOTS }, (_, i) => ({ f: [0, 2, 1][i % 3], t: 700 + i * SHOT + (i % 3) * 90, rx: Math.random(), ry: Math.random(), bang: false }));
+    shots.forEach((s, i) => {
+      s.col = fill[s.f][3 - Math.floor(i / 3)];
+      s.drops = Array.from({ length: 40 }, (_, n) => { const a = n * Math.PI / 20 + Math.random() * 0.15, v = n % 2 ? 0.62 + Math.random() * 0.18 : 0.92 + Math.random() * 0.12; return [Math.cos(a) * v, Math.sin(a) * v, Math.random()]; });
+    });
+    let w, h, k, base, xs, sky, R;
+    function place() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1), r = card.getBoundingClientRect();
+      w = window.innerWidth; h = window.innerHeight; c.width = w * dpr; c.height = h * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const side = r.left > w * 0.4; // téléphone à l'horizontale : carte à droite, flacons à gauche
+      const left = side ? 0 : r.left, width = side ? r.left : r.width;
+      base = side ? h - 14 : r.top - 9;
+      k = Math.min(0.75, width / 330, base * 0.36 / FH);
+      xs = [-1, 0, 1].map(i => left + width / 2 + i * 84 * k);
+      R = Math.min(width * 0.36, base * 0.27); sky = { x: left + width / 2, w: width * 0.62, top: R * 0.9, h: Math.max(10, base - FH * k - R * 1.7) };
+    }
+    const target = s => [sky.x + (s.rx - 0.5) * sky.w, sky.top + s.ry * sky.h * 0.6];
+    function burst(s, p) { // gouttes freinées par l'air, puis qui retombent
+      const [tx, ty] = target(s), col = COLORS[s.col][1], out = q => R * (1 - Math.pow(1 - q, 3)), fall = q => R * 0.55 * q * q, q0 = Math.max(0, p - 0.09);
+      x.lineCap = 'round'; x.globalAlpha = Math.min(1, (1 - p) * 2);
+      if (p < 0.25) Art.glint(x, tx, ty, R * 0.7 * (1 - p * 4), 0.9);
+      for (const [vx, vy, tw] of s.drops) {
+        const ax = tx + vx * out(p), ay = ty + vy * out(p) + fall(p), bx = tx + vx * out(q0), by = ty + vy * out(q0) + fall(q0);
+        x.strokeStyle = 'rgba(255,244,214,.45)'; x.lineWidth = 4.6 * (1 - p * 0.5); x.beginPath(); x.moveTo(bx, by); x.lineTo(ax, ay); x.stroke();
+        x.strokeStyle = x.fillStyle = col; x.lineWidth = 3 * (1 - p * 0.5); x.beginPath(); x.moveTo(bx, by); x.lineTo(ax, ay); x.stroke();
+        x.beginPath(); x.arc(ax, ay, 2.9 * (1 - p * 0.45), 0, 7); x.fill();
+        if (tw > 0.72 && Math.sin(p * 34 + tw * 40) > 0) Art.glint(x, ax, ay, 8);
+      }
+      x.globalAlpha = 1;
+    }
+    let t0 = 0;
+    function draw(now) {
+      if (!c.isConnected) return removeEventListener('resize', resized);
+      if (!t0) t0 = now;
+      const e = CALM ? 0 : now - t0;
+      x.clearRect(0, 0, w, h);
+      fill.forEach((f, i) => { // les flacons se vident d'une dose à chaque tir
+        const mine = shots.filter(s => s.f === i), gone = mine.filter(s => e >= s.t).length, last = mine[gone - 1], kick = last ? Math.max(0, 1 - (e - last.t) / 180) : 0;
+        Art.flask(x, k, xs[i] + 10 * k, base - (163 - LIP) * k + kick * 5, 0, 1, f.slice(0, 4 - gone).map(q => [q, 1, false]), { cork: !gone ? 1 : gone === 1 && e - last.t < 220 ? 1 - (e - last.t) / 220 : null, dpr: 1 });
+      });
+      if (CALM) return shots.slice(0, 3).forEach((s, i) => { s.rx = [0.1, 0.9, 0.5][i]; s.ry = [0.4, 0.6, 0][i]; burst(s, 0.4); });
+      for (const s of shots) {
+        const u = (e - s.t) / RISE, p = (e - s.t - RISE) / LIFE;
+        if (u >= 0 && !s.pop) { s.pop = true; sfx('rocket'); }
+        if (u >= 0 && u < 1) {
+          const [tx, ty] = target(s), y0 = base - FH * k, at = q => { const z = 1 - Math.pow(1 - Math.max(0, q), 2); return [xs[s.f] + (tx - xs[s.f]) * z, y0 + (ty - y0) * z]; };
+          x.lineCap = 'round'; x.strokeStyle = COLORS[s.col][1];
+          for (let i = 0; i < 9; i++) { const a = at(u - i * 0.022), b = at(u - (i + 1) * 0.022); x.globalAlpha = 1 - i / 9; x.lineWidth = 6 * (1 - i / 11); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
+          x.globalAlpha = 1; Art.glint(x, ...at(u), 13);
+        }
+        if (p >= 0 && p < 1) { if (!s.bang) { s.bang = true; sfx('burst', s.col); } burst(s, p); }
+      }
+      if (e < shots[SHOTS - 1].t + RISE + LIFE) requestAnimationFrame(draw); else over = true;
+    }
+    let over = CALM;
+    const resized = () => { if (!c.isConnected) return removeEventListener('resize', resized); place(); if (over) requestAnimationFrame(draw); };
+    addEventListener('resize', resized);
+    place(); requestAnimationFrame(draw);
   }
 
   function playLevel(ch, l) {
@@ -322,7 +413,7 @@
     const s = L.starsFor(G.moves, G.par, G.m, G.helped), lim = L.limits(G.par, G.m);
     const stars = `<h2>${['', 'Réussi !', 'Bien joué !', 'Magnifique !'][s]}</h2><div class="big-stars" role="img" aria-label="${s} étoiles sur 3">${starRow(s)}</div>
       <p class="center">${G.moves} coups.${s < 3 ? ` Pour 3 étoiles : ${lim.three} ou moins, sans aide.` : ''}</p>`;
-    const replay = () => { closeModal(); reset(); game(); };
+    const replay = () => celebrate(() => { closeModal(); reset(); game(); });
 
     // La victoire a déjà été enregistrée par record()
     const r = G.result, up = !!r && G.mode === 'quest' && rankOf(r.after) > rankOf(r.before);
@@ -340,10 +431,10 @@
       <div class="pair"><button class="btn line" data-do="replay">Rejouer</button><button class="btn line" data-do="map">Carte</button></div></div>`, {
       replay, map: () => go('quete'),
       next() {
-        if (!last) return playLevel(ch, l + 1);
-        tellStory(ch, [C.outro], 1, ch + 1 < CHAPTERS.length ? 'Voir la suite' : 'Fin', () => {
+        if (!last) return celebrate(() => playLevel(ch, l + 1));
+        celebrate(() => tellStory(ch, [C.outro], 1, ch + 1 < CHAPTERS.length ? 'Voir la suite' : 'Fin', () => {
           if (ch + 1 < CHAPTERS.length && chapOpen(ch + 1) && !save.seen[ch + 1]) playLevel(ch + 1, 0); else go('quete');
-        });
+        }));
       }
     });
     setTimeout(() => {
@@ -356,8 +447,9 @@
   function record() {
     const s = L.starsFor(G.moves, G.par, G.m, G.helped);
     if (G.mode === 'free') { save.wins[G.diff] = (save.wins[G.diff] || 0) + 1; return; }
-    const id = lid(G.ch, G.l), before = totalStars(), doneBefore = doneIn(G.ch);
+    const id = lid(G.ch, G.l), before = totalStars(), doneBefore = doneIn(G.ch), had = openDiffs();
     save.stars[id] = Math.max(save.stars[id] || 0, s);
+    save.party = openDiffs().filter(k => !had.includes(k)).pop() || save.party;
     G.result = { before, after: totalStars(), doneBefore };
   }
 

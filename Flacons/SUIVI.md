@@ -9,11 +9,12 @@ C'est un jeu web installable (PWA) en HTML, CSS et JavaScript simples : ni frame
 
 - **Jeu en ligne :** https://procyon999.github.io/Game/Flacons/ (respecter les majuscules)
 - **Dépôt public :** https://github.com/Procyon999/Game, branche `main`
-- **État :** version 1 en ligne et jouable
+- **État :** version 1 en ligne et jouable.
 
 ## Ce qui est fait
 
 - **Partie libre :** Facile (4 couleurs), Moyen (6), Difficile (8), Expert (10), avec l'option « couches mystère ». Énigmes générées au hasard, avec solution garantie.
+- **Difficultés à débloquer :** Facile est toujours ouverte. Moyen, Difficile et Expert s'ouvrent quand on réussit dans la quête le premier niveau qui a autant de couleurs (aujourd'hui 2-3, 4-3 et 6-2), avec un écran de félicitations et un feu d'artifice tiré par les flacons. Une difficulté déjà gagnée avant cette règle reste ouverte.
 - **Quête :** 7 chapitres de 5 niveaux, une histoire, des décors qui se recolorent, 1 à 3 étoiles par niveau, 9 rangs.
 - **Aides :** annulation illimitée, 3 indices, 1 flacon supplémentaire.
 - **Réglages :** musique, bruitages, symboles sur les couleurs, effacement de la progression.
@@ -45,7 +46,7 @@ Réglages courants :
 
 - **Difficulté d'un niveau :** `levels` dans `story.js`. `c` = nombre de couleurs (12 au maximum), `m: 1` = couches mystère, `s` = numéro d'une énigme choisie pour sa difficulté (chapitre 7).
 - **Étoiles pour ouvrir un chapitre :** `gate` dans `story.js`.
-- **Difficultés de la partie libre :** `DIFFS` dans `game.js`.
+- **Difficultés de la partie libre :** `DIFFS` dans `game.js`. Le niveau qui les ouvre est calculé d'après `levels` : changer `c` dans la quête peut le déplacer.
 - **Sévérité des étoiles :** `limits` dans `logic.js`.
 
 ## Tester et publier
@@ -62,7 +63,7 @@ npm install --no-save puppeteer-core
 npm test
 ```
 
-Ils jouent les niveaux 6 à 35 et vérifient l'annulation, les aides, plusieurs tailles d'écran et le mode hors connexion. Les captures vont dans `tests/captures`.
+Ils jouent les niveaux 6 à 35 et vérifient l'annulation, les aides, le déblocage des difficultés, plusieurs tailles d'écran et le mode hors connexion. Les captures vont dans `tests/captures`.
 
 Publier : faire un commit, puis un push sur `main`. GitHub Pages met le site à jour en une à deux minutes. Fermer puis rouvrir le jeu sur le téléphone, avec une connexion, pour avoir la nouvelle version.
 
@@ -91,6 +92,7 @@ Publier : faire un commit, puis un push sur `main`. GitHub Pages met le site à 
 
 Rien n'est décidé, à choisir selon les retours des enfants.
 
+- [ ] Seconde histoire avec mélange de couleurs, débloquée à la fin de la première (règles proposées, à valider)
 - [ ] Plusieurs profils sur un même appareil
 - [ ] Un défi du jour, identique pour tous
 - [ ] Des flacons ou décors à débloquer avec les étoiles

@@ -52,24 +52,39 @@ async function main() {
     await pg.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     const a = [5, 15, 25][J], z = [15, 25, 35][J];
     await boot(seed(a, 2)); await tap('[data-a=quest]'); await wait(200); await tap('.node.next'); await wait(150);
+    const fetes = [];
     for (let i = a; i < z; i++) {
       for (let k = 0; k < 5 && await pg.$('#modal:not([hidden]) [data-do=next]'); k++) {
         if (k === 0 && i % 5 === 0) await shot('st' + i);
         await tap('[data-do=next]'); await wait(120);
       }
       await play();
+      if ((await st()).party) fetes.push((await st()).party + '@' + i);
       if (i >= 30) await shot('d' + i);
       if (i % 5 === 0 || i === 34) { await wait(700); await shot('w' + i); }
       if (i < 34) { await tap('[data-do=next]'); await wait(150); }
     }
     const s = (await st()).stars;
-    console.log(J, Object.keys(s).length, 'niveaux, etoiles jouees', Object.values(s).slice(a, z).join(''));
+    console.log(J, Object.keys(s).length, 'niveaux, etoiles jouees', Object.values(s).slice(a, z).join(''), 'modes ouverts', fetes.join(' '));
     if (J === 2) { await tap('[data-do=next]'); await wait(150); await shot('fin'); await tap('[data-do=next]'); await wait(200); await shot('questEnd'); }
   } else if (J === 3) {
     await boot(seed(29, 2)); await tap('[data-a=quest]'); await wait(200); await tap('.node.next'); await wait(300);
     await shot('lvl30'); await play(); await wait(1200); await shot('win30');
+  } else if (J === 5) {
+    // déblocage : le niveau 3 du chapitre 2 ouvre le mode Moyen, une seule fois
+    const locked = () => pg.$$eval('.diff:disabled', a => a.length);
+    await boot(seed(7, 2)); await pg.evaluate(() => { location.hash = 'libre'; }); await wait(200); await shot('verrous');
+    console.log('modes fermés (3 attendus)', await locked());
+    await pg.evaluate(() => { location.hash = 'quete'; }); await wait(200); await tap('.node.next'); await wait(200); await play();
+    await pg.reload(); await wait(2700); await shot('fete'); // la fête survit à une fermeture du jeu
+    await vp(740, 360); await wait(700); await shot('feteLand'); await vp(320, 568); await wait(700); await shot('fetePetit'); await vp(375, 667);
+    console.log('fête', !!(await pg.$('#modal.party')), (await st()).party);
+    await tap('[data-do=try]'); await wait(300);
+    console.log('essai du mode', (await st()).current.diff, 'fête close', (await st()).party === null);
+    await pg.evaluate(() => { location.hash = 'libre'; }); await wait(200);
+    console.log('modes fermés (2 attendus)', await locked(), 'pas de seconde fête', !(await pg.$('#modal.party')));
   } else {
-    await boot(seed(5, 1)); await shot('home'); await tap('[data-a=quest]'); await wait(200); await shot('gate');
+    await boot(Object.assign(seed(5, 1), { wins: { difficile: 1 } })); await shot('home'); await tap('[data-a=quest]'); await wait(200); await shot('gate');
     await pg.evaluate(() => { location.hash = 'libre'; }); await wait(300); await shot('free');
     await tap('[data-a=mys]'); await tap('.diff:nth-child(3)'); await wait(400); await shot('freeM');
     const g0 = (await st()).current, m = L.solve(g0.t)[0];

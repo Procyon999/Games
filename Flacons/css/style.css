@@ -107,6 +107,9 @@ h1, h2, h3 { line-height: 1.1; font-weight: 800; text-wrap: balance; }
 .diff .vial i { flex: 1; }
 .diff .vial i:first-child { border-radius: 0 0 6px 6px; }
 .diff .vial i:last-child { border-radius: 6px 6px 0 0; }
+.diff:disabled { color: var(--mist); cursor: default; filter: brightness(.72); }
+.diff:disabled .vial { filter: grayscale(1); }
+.diff > .ico { flex: none; margin-left: auto; }
 .switch { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; min-height: 56px; padding: 6px 0; }
 .switch span { flex: 1; }
 .switch small { display: block; font-size: 16px; opacity: .85; font-weight: 500; }
@@ -177,6 +180,13 @@ h1, h2, h3 { line-height: 1.1; font-weight: 800; text-wrap: balance; }
   .low ~ .card-body .rank { padding: 7px 14px; }
 }
 
+/* Félicitations : les flacons du feu d'artifice sont posés sur la carte */
+#modal.party { align-items: end; background: radial-gradient(120% 70% at 50% 25%, rgba(38,30,66,.9), rgba(14,7,16,.95)); }
+#modal.party canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.party .card { position: relative; margin-bottom: calc(10px + env(safe-area-inset-bottom)); animation: none; }
+.party .levelup { font-size: 16px; padding: 7px 10px; }
+@media (max-height: 700px) { .party .card-body { padding: 14px 18px 16px; gap: 10px; } .party .btn { min-height: 50px; padding: 6px 16px; } }
+
 #toast { position: fixed; left: 50%; top: calc(108px + env(safe-area-inset-top)); transform: translate(-50%, -20px); z-index: 20; width: max-content; max-width: 88vw; padding: 10px 18px; border-radius: 12px; background: var(--parchment); color: var(--ink); box-shadow: 0 0 0 2px var(--gold-dark), 0 0 0 4px var(--gold), 0 8px 16px rgba(10,3,0,.6); text-align: center; opacity: 0; pointer-events: none; transition: .25s; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
@@ -207,5 +217,7 @@ h1, h2, h3 { line-height: 1.1; font-weight: 800; text-wrap: balance; }
   .tools { padding: 5px 12px 7px; }
   .tools button { min-height: 44px; flex-direction: row; gap: 8px; }
   .card-art { height: 90px; }
+  #modal.party { place-items: center end; }
+  .party .card { max-width: 48%; margin-bottom: 0; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
