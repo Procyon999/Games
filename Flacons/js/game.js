@@ -124,7 +124,7 @@
   function settings() {
     const sw = (k, t, s) => `<button class="switch" role="switch" aria-checked="${save[k]}" data-do="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
     const flip = k => b => { save[k] = !save[k]; store(); b.setAttribute('aria-checked', save[k]); soundPrefs(); if (k === 'sound') sfx('cork'); if (k === 'music') Sound.startMusic(); if (G) kick(); };
-    openModal(`<div class="card-body"><h2>Réglages</h2>${sw('music', 'Musique', 'Trois morceaux, à tour de rôle')}${sw('sound', 'Bruitages', 'Verre, eau, bouchons et victoire')}${sw('symbols', 'Symboles sur les couleurs', 'Utile si certaines couleurs se ressemblent')}
+    openModal(`<div class="card-body"><h2>Réglages</h2>${sw('music', 'Musique', `${Sound.TRACKS.length} morceaux, à tour de rôle`)}${sw('sound', 'Bruitages', 'Verre, eau, bouchons et victoire')}${sw('symbols', 'Symboles sur les couleurs', 'Utile si certaines couleurs se ressemblent')}
       <button class="btn" data-do="ok">C’est bon</button><button class="btn line" data-do="reset">Effacer la progression</button></div>`,
       { music: flip('music'), sound: flip('sound'), symbols: flip('symbols'), ok: closeModal,
         reset() {

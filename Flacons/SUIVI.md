@@ -22,7 +22,7 @@ C'est un jeu web installable (PWA) en HTML, CSS et JavaScript simples : ni frame
 - **Aides :** annulation illimitée, 3 indices, 1 flacon supplémentaire.
 - **Réglages :** musique, bruitages, symboles sur les couleurs, effacement de la progression.
 - **Style graphique « atelier d'alchimiste » :** verre, liquides pailletés, râtelier et table en bois, rayons de soleil. Tout est dessiné par le code, sauf la texture de bois.
-- **Musique et bruitages :** trois morceaux à tour de rôle, sur tous les écrans. Bruitages de verre, d'eau, de liège et de bois, accordés sur la musique.
+- **Musique et bruitages :** quatre morceaux à tour de rôle, sur tous les écrans. Bruitages de verre, d'eau, de liège et de bois, accordés sur la musique.
 - **Sauvegarde** de la progression et de la partie en cours, et jeu hors connexion.
 
 ## Organisation
@@ -39,7 +39,7 @@ Le dépôt `Game` peut accueillir plusieurs jeux : un dossier autonome par jeu. 
 | `js/art.js` | Dessin : flacons, liquides, bois, lumière, couleurs du jeu |
 | `js/game.js` | Écrans, animations, sauvegarde |
 | `js/audio.js` | Musique (liste `TRACKS`, volumes en haut du fichier) et bruitages |
-| `musics/` | Les trois morceaux |
+| `musics/` | Les quatre morceaux |
 | `css/style.css` | Apparence |
 | `fonts/`, `icons/`, `img/` | Police (Vollkorn, licence libre OFL), icônes, texture de bois |
 | `manifest.webmanifest` | Nom et icônes de l'application installée |

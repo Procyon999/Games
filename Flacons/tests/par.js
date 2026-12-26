@@ -162,6 +162,7 @@ async function main() {
     await pg.evaluate(() => navigator.serviceWorker.ready.then(() => 1)); await wait(500);
     const music = () => pg.waitForFunction(() => Sound.state().playing && Sound.state().time > 0.3, { timeout: 6000 }).then(() => true, () => false);
     console.log('musique', await music());
+    console.log('morceaux lisibles', await pg.evaluate(() => Promise.all(Sound.TRACKS.map(src => new Promise(r => { const a = new Audio(src); a.onloadedmetadata = () => r('ok'); a.onerror = () => r('ILLISIBLE ' + src); })))));
     await tap('[data-do=music]'); await wait(100);
     console.log('musique coupée', await pg.evaluate(() => !Sound.state().playing), (await st()).music === false);
     await tap('[data-do=music]'); await music();

@@ -1,9 +1,9 @@
 /* Musique et bruitages. Les bruitages sont fabriqués par le code : verre, eau, liège, bois.
-   Les morceaux de `musics/` sont en si bémol ou mi bémol majeur. Les bruitages n'utilisent que
-   si♭, do, ré, fa et sol, qui sonnent juste avec les trois. */
+   Les morceaux de `musics/` sont en si bémol majeur, mi bémol majeur ou sol mineur. Les bruitages n'utilisent que
+   si♭, do, ré, fa et sol, qui sonnent juste avec tous. */
 (function (root) {
   'use strict';
-  const TRACKS = ['Light_Through_Liquid', 'Glass_Tides', 'Liquid_Alignment'].map(n => `musics/${n}.mp3`);
+  const TRACKS = ['Light_Through_Liquid', 'Glass_Tides', 'Liquid_Alignment', 'A_Study_in_Refraction'].map(n => `musics/${n}.mp3`);
   const MUSIC = 0.2, DUCKED = 0.08, EFFECTS = 2.1; // volumes
 
   const SCALE = [0, 2, 4, 7, 9]; // gamme de cinq notes à partir de si♭
@@ -176,5 +176,5 @@
     else if (ac) { wake(); resume(); }
   });
 
-  root.Sound = { play, set, duck, startMusic, kit, state: () => ({ playing: !!(el && url && !el.paused), track: TRACKS[(turn - 1 + TRACKS.length) % TRACKS.length], time: el ? el.currentTime : 0 }) };
+  root.Sound = { TRACKS, play, set, duck, startMusic, kit, state: () => ({ playing: !!(el && url && !el.paused), track: TRACKS[(turn - 1 + TRACKS.length) % TRACKS.length], time: el ? el.currentTime : 0 }) };
 })(this);
