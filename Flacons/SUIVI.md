@@ -20,7 +20,7 @@ C'est un jeu web installable (PWA) en HTML, CSS et JavaScript simples : ni frame
 - **Contenu fermé visible en grisé :** les modes libres et l'histoire 2 sont affichés avec un cadenas et ce qu'il faut faire dans la quête pour les ouvrir.
 - **Quête, histoire 1 :** 7 chapitres de 5 niveaux, une histoire, des décors qui se recolorent, 1 à 3 étoiles par niveau, 9 rangs.
 - **Aides :** annulation illimitée, 3 indices, 1 flacon supplémentaire.
-- **Réglages :** musique, bruitages, symboles sur les couleurs, effacement de la progression.
+- **Réglages :** musique, bruitages, symboles sur les couleurs, recommencer l'histoire 1 ou 2 (les modes ouverts et l'autre histoire sont gardés), ou tout effacer.
 - **Style graphique « atelier d'alchimiste » :** verre, liquides pailletés, râtelier et table en bois, rayons de soleil. Tout est dessiné par le code, sauf la texture de bois.
 - **Musique et bruitages :** quatre morceaux à tour de rôle, sur tous les écrans. Bruitages de verre, d'eau, de liège et de bois, accordés sur la musique.
 - **Sauvegarde** de la progression et de la partie en cours, et jeu hors connexion.

@@ -34,7 +34,7 @@
   // Chaque histoire compte ses propres étoiles pour ouvrir ses chapitres
   const PER_BOOK = 7, bookOf = ch => CHAPTERS[ch].book, chNo = ch => ch % PER_BOOK + 1;
   // Le chemin se sépare après le chapitre 4 de l'histoire 1 : l'histoire 2 s'ouvre, la première continue
-  const FORK = 3, bookOpen = b => b === 0 || chapDone(FORK), bookDone = b => chapDone(b * PER_BOOK + PER_BOOK - 1);
+  const FORK = 3, bookOpen = b => b === 0 || !!save.book2 || chapDone(FORK), bookDone = b => chapDone(b * PER_BOOK + PER_BOOK - 1);
   const bookStars = b => Object.entries(save.stars).reduce((n, [k, s]) => n + (bookOf(parseInt(k, 10)) === b ? s : 0), 0);
   const chapOpen = ch => ch % PER_BOOK === 0 ? bookOpen(bookOf(ch)) : (chapDone(ch - 1) && bookStars(bookOf(ch)) >= CHAPTERS[ch].gate);
   const levelOpen = (ch, l) => chapOpen(ch) && (l === 0 || !!save.stars[lid(ch, l - 1)]);
@@ -46,7 +46,7 @@
     if (l >= 0) d.at = [ch, l];
     return l >= 0;
   });
-  const diffOpen = k => k === 'facile' || !!save.wins[k] || !!save.stars[lid(...DIFFS[k].at)];
+  const diffOpen = k => k === 'facile' || !!save.wins[k] || !!(save.kept && save.kept[k]) || !!save.stars[lid(...DIFFS[k].at)];
   const openDiffs = () => Object.keys(DIFFS).filter(diffOpen);
   // Fin d'une histoire : à fêter une seule fois (y compris si elle était déjà finie avant cette version)
   function checkBooks() {
@@ -125,13 +125,37 @@
     const sw = (k, t, s) => `<button class="switch" role="switch" aria-checked="${save[k]}" data-do="${k}"><span>${t}<small>${s}</small></span><i></i></button>`;
     const flip = k => b => { save[k] = !save[k]; store(); b.setAttribute('aria-checked', save[k]); soundPrefs(); if (k === 'sound') sfx('cork'); if (k === 'music') Sound.startMusic(); if (G) kick(); };
     openModal(`<div class="card-body"><h2>Réglages</h2>${sw('music', 'Musique', `${Sound.TRACKS.length} morceaux, à tour de rôle`)}${sw('sound', 'Bruitages', 'Verre, eau, bouchons et victoire')}${sw('symbols', 'Symboles sur les couleurs', 'Utile si certaines couleurs se ressemblent')}
-      <button class="btn" data-do="ok">C’est bon</button><button class="btn line" data-do="reset">Effacer la progression</button></div>`,
+      <button class="btn" data-do="ok">C’est bon</button><button class="btn line" data-do="reset">Recommencer une histoire</button></div>`,
       { music: flip('music'), sound: flip('sound'), symbols: flip('symbols'), ok: closeModal,
-        reset() {
-          openModal(`<div class="card-body"><h2>Tout effacer ?</h2><p class="center">Les étoiles, le rang et l’histoire repartiront de zéro. On ne pourra pas revenir en arrière.</p>
+        reset: restart }, closeModal);
+  }
+  // Recommencer une histoire, ou tout effacer. Toujours avec une confirmation
+  function restart() {
+    const books = BOOKS.map((t, b) => bookOpen(b) ? `<button class="btn" data-do="b${b}">Histoire ${b + 1}</button>` : '').join('');
+    openModal(`<div class="card-body"><h2>Recommencer</h2><p class="center">Quelle histoire veux-tu reprendre depuis le début ?</p>${books}
+      <button class="btn line" data-do="all">Tout effacer</button><button class="btn line" data-do="no">Annuler</button></div>`,
+      { b0: () => restartBook(0), b1: () => restartBook(1), no: settings,
+        all() {
+          openModal(`<div class="card-body"><h2>Tout effacer ?</h2><p class="center">Les étoiles, le rang, les deux histoires et les modes ouverts repartiront de zéro. On ne pourra pas revenir en arrière.</p>
             <button class="btn" data-do="no">Non, je garde tout</button><button class="btn line" data-do="yes">Oui, tout effacer</button></div>`,
-            { no: settings, yes() { Object.assign(save, { stars: {}, seen: {}, wins: {}, current: null, party: null, book2: 0, fin: 0, fin1: 0, view: 0 }); G = null; view = 0; store(); closeModal(); go('accueil'); } }, closeModal);
+            { no: restart, yes() { Object.assign(save, { kept: {}, stars: {}, seen: {}, wins: {}, current: null, party: null, book2: 0, fin: 0, fin1: 0, view: 0 }); G = null; view = 0; store(); closeModal(); go('accueil'); } }, closeModal);
         } }, closeModal);
+  }
+
+  // Ce qui est déjà ouvert (modes libres, histoire 2) le reste
+  function restartBook(b) {
+    const n = bookStars(b);
+    openModal(`<div class="card-body"><h2>Recommencer l’histoire ${b + 1} ?</h2><p class="center">« ${BOOKS[b]} » reprendra au premier niveau${n ? `. Ses ${n} étoiles seront effacées et ton rang baissera` : ''}. Les modes déjà ouverts et l’autre histoire ne changent pas.</p>
+      <button class="btn" data-do="no">Non, je garde tout</button><button class="btn line" data-do="yes">Oui, recommencer</button></div>`,
+      { no: restart, yes() {
+        save.kept = Object.fromEntries(openDiffs().map(k => [k, 1]));
+        if (bookOpen(1)) save.book2 = 1;
+        for (const k of Object.keys(save.stars)) if (bookOf(parseInt(k, 10)) === b) delete save.stars[k];
+        for (const k of Object.keys(save.seen)) if (bookOf(+k) === b) delete save.seen[k];
+        save[b ? 'fin' : 'fin1'] = 0; // la fin pourra être fêtée à nouveau
+        if (save.current && save.current.mode === 'quest' && bookOf(save.current.ch) === b) { save.current = null; G = null; }
+        setView(b); closeModal(); go('quete');
+      } }, closeModal);
   }
 
   function home() {

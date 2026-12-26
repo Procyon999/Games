@@ -83,6 +83,18 @@ async function main() {
     await pg.evaluate(() => { location.hash = 'quete'; }); await wait(300); await pg.$eval('.teaser', e => e.scrollIntoView({ block: 'center' })); await wait(100); await shot('deuxChemins');
     await tap('.teaser [data-a=book]'); await wait(200); console.log('histoire 2', await pg.$eval('.bar h2', e => e.textContent), (await pg.$$('.node:not(:disabled)')).length, 'niveau ouvert');
     await pg.reload(); await wait(200); await tap('[data-a=quest]'); await wait(200); console.log('histoire retenue', (await st()).view === 1);
+    // recommencer l'histoire 1 : le reste est gardé
+    const both = seed(40, 3); both.wins = { facile: 2 }; await boot(both);
+    const pick = async (...ks) => { for (const k of ks) { await tap(`[data-do=${k}]`); await wait(450); } };
+    await tap('[data-a=set]'); await wait(450); await pick('reset'); await shot('recommencer'); await pick('b0'); await shot('recommencer1');
+    await pick('no', 'no'); await shot('reglages'); console.log('annuler ne change rien', Object.keys((await st()).stars).length === 40);
+    await pick('reset', 'b0', 'yes'); await shot('histoire1zero');
+    const s1 = await st(), keys = Object.keys(s1.stars);
+    console.log('histoire 1 à zéro', keys.length === 5 && keys.every(k => k.startsWith('7-')), 'histoire 2 ouverte', !(await pg.$('.books .shut')), 'niveaux ouverts', (await pg.$$('.node:not(:disabled)')).length);
+    await pg.evaluate(() => { location.hash = 'libre'; }); await wait(200); console.log('modes gardés (4 trier, 1 mélanger)', (await pg.$$('.diff:not(:disabled)')).length, (await st()).wins.facile);
+    await pg.reload(); await wait(200); console.log('pas de fête au retour', !(await pg.$('#modal.party')));
+    await tap('[data-a=set]'); await wait(450); await pick('reset', 'all', 'yes'); const s2 = await st();
+    console.log('tout effacé', !Object.keys(s2.stars).length, !s2.book2); await pg.evaluate(() => { location.hash = 'libre'; }); await wait(200); console.log('modes fermés (7 attendus)', (await pg.$$('.diff:disabled')).length);
     // histoire 2 finie en premier
     const only2 = seed(20, 3); for (let i = 35; i < 70; i++) only2.stars[Math.floor(i / 5) + '-' + i % 5] = 3;
     await boot(only2); await wait(1500); await shot('fin2dabord'); console.log('histoire 2 finie d’abord :', await pg.$eval('#modal .center', e => e.textContent)); await tap('[data-do=map]'); await wait(300); console.log('retour histoire 1', (await st()).view === 0);
