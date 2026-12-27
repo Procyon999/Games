@@ -7,8 +7,8 @@ Dernière mise à jour : 26 décembre 2026
 Jeu de tri de couleurs dans des flacons, pour des enfants d'environ 10 ans, jouable sur smartphone.
 C'est un jeu web installable (PWA) en HTML, CSS et JavaScript simples : ni framework, ni compilation, ni serveur, ni coût.
 
-- **Jeu en ligne :** https://procyon999.github.io/Game/Flacons/ (respecter les majuscules)
-- **Dépôt public :** https://github.com/Procyon999/Game, branche `main`
+- **Jeu en ligne :** https://procyon999.github.io/Games/Flacons/ (respecter les majuscules)
+- **Dépôt public :** https://github.com/Procyon999/Games, branche `main`
 - **État :** version 1 en ligne et jouable.
 
 ## Ce qui est fait
@@ -27,7 +27,7 @@ C'est un jeu web installable (PWA) en HTML, CSS et JavaScript simples : ni frame
 
 ## Organisation
 
-Le dépôt `Game` peut accueillir plusieurs jeux : un dossier autonome par jeu. Tout ce qui concerne Flacons est ici :
+Le dépôt `Games` peut accueillir plusieurs jeux : un dossier autonome par jeu. Tout ce qui concerne Flacons est ici :
 
 | Emplacement (dans `Flacons/`) | Contenu |
 |---|---|
