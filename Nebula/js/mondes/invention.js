@@ -1,0 +1,110 @@
+/* Monde jaune : les machines. Jeu 1 : engrenages. Jeu 2 : programmer un robot. Défi : engrenages et vitesse. */
+(function () {
+  'use strict';
+  const TAU = Math.PI * 2, U = 0.8, rad = t => t * U; // dents : 8, 12 ou 16 ; rayon = dents x U
+  const COL = { 8: '#4aa3e0', 12: '#2a9d94', 16: '#e2503f' }, NOM = { 8: 'petite', 12: 'moyenne', 16: 'grande' };
+  // point à la distance a de p et b de q (en dents), d'un côté ou de l'autre
+  function two(p, q, a, b, side) { a *= U; b *= U; const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), x = (d * d + a * a - b * b) / (2 * d), h = Math.sqrt(Math.max(0, a * a - x * x)) * side; return { x: p.x + dx / d * x - dy / d * h, y: p.y + dy / d * x + dx / d * h }; }
+  const from = (p, t, deg) => ({ x: p.x + Math.cos(deg / 57.2958) * t * U, y: p.y + Math.sin(deg / 57.2958) * t * U });
+  /* m : roue du moteur, but : roue à faire tourner (t : ses dents, sinon c'est un axe vide), pegs : axes, tray : roues, sens et vit : ce qu'il faut */
+  const LV = [
+    (() => { const m = { x: 24, y: 72, t: 12 }, a = from(m, 28, -25), but = Object.assign(from(a, 28, -45), { t: 12 }); return { m, but, pegs: [a], tray: [8, 12, 16], txt: 'Le moteur tourne, mais la boîte à musique est trop loin. Pose la bonne roue sur l’axe !' }; })(),
+    (() => { const m = { x: 20, y: 80, t: 8 }, a = from(m, 20, -70), b = from(a, 28, -10), but = Object.assign(from(b, 24, -60), { t: 8 }); return { m, but, pegs: [a, b], tray: [8, 12, 16], txt: 'Deux axes, trois roues. Les dents doivent se toucher, sans se cogner.' }; })(),
+    (() => { const m = { x: 27, y: 58, t: 12 }, but = { x: 69, y: 58, t: 12 }; return { m, but, sens: -1, pegs: [two(m, but, 28, 28, 1), { x: 27 + 11.4, y: 58 - 15.45 }, { x: 69 - 11.4, y: 58 - 15.45 }], tray: [8, 12, 12, 16], txt: 'Cette fois, la boîte doit tourner <b>dans le sens de la flèche</b>. Deux chemins possibles…' }; })(),
+  ];
+  const DUR = [
+    (() => { const m = { x: 28, y: 62, t: 16 }, but = { x: 62, y: 62 }; return { m, but, vit: 2, pegs: [two(m, but, 28, 20, -1), two(m, but, 24, 24, 1)], tray: [8, 12, 16], txt: 'L’hélice doit tourner <b>deux fois plus vite</b> que le moteur. Choisis aussi la roue de l’hélice !' }; })(),
+    (() => { const m = { x: 28, y: 64, t: 8 }, but = { x: 68, y: 60 }, a = from(m, 20, -75); return { m, but, vit: 0.5, sens: -1, pegs: [a, two(a, but, 24, 28, -1), two(m, but, 24, 28, 1)], tray: [8, 12, 12, 16], txt: 'Maintenant <b>deux fois moins vite</b>, et dans le sens de la flèche.' }; })(),
+  ];
+  const axes = L => L.but.t ? L.pegs : L.pegs.concat(L.but);
+  function run(L, on) { // on : dents posées sur chaque axe (0 = rien)
+    const g = [Object.assign({ d: 1, v: 1 }, L.m)]; axes(L).forEach((p, i) => { if (on[i]) g.push({ x: p.x, y: p.y, t: on[i], i }); }); if (L.but.t) g.push(Object.assign({ but: true }, L.but));
+    let hit = false, jam = false; for (let i = 0; i < g.length; i++) for (let j = 0; j < i; j++) if (Math.hypot(g[i].x - g[j].x, g[i].y - g[j].y) < (g[i].t + g[j].t) * U - 0.7) hit = true;
+    const q = [g[0]]; while (q.length) { const a = q.shift(); g.forEach(b => { if (b === a || Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - (a.t + b.t) * U) > 0.7) return; if (b.d === undefined) { b.d = -a.d; b.v = a.v * a.t / b.t; b.from = a; q.push(b); } else if (b.d === a.d) jam = true; }); }
+    const e = L.but.t ? g.find(k => k.but) : g.find(k => k.i === L.pegs.length), turns = !!e && e.d !== undefined && !jam; return { g, hit, jam, turns, e, ok: turns && !hit && (!L.sens || e.d === L.sens) && (!L.vit || Math.abs(e.v - L.vit) < 0.01) };
+  }
+  function solve(L) { const n = axes(L).length, out = []; (function rec(i, on, tray) { if (i === n) { if (run(L, on).ok) out.push(on); return; } rec(i + 1, on.concat(0), tray); [...new Set(tray)].forEach(t => { const r = tray.slice(); r.splice(r.indexOf(t), 1); rec(i + 1, on.concat(t), r); }); })(0, [], L.tray); return out.sort((a, b) => a.filter(Boolean).length - b.filter(Boolean).length); }
+
+  const teeth = (t, c) => { const r = rad(t); let d = ''; for (let i = 0; i < t; i++) { [[-0.25, -1.1], [-0.13, 1.1], [0.13, 1.1], [0.25, -1.1]].forEach(([a, h]) => { const q = (i + a) / t * TAU, k = r + h; d += `${d ? 'L' : 'M'}${(Math.cos(q) * k).toFixed(2)} ${(Math.sin(q) * k).toFixed(2)}`; }); } return `<path d="${d}Z" fill="${c}"/><circle r="${r * 0.68}" fill="none" stroke="#000" stroke-opacity=".16" stroke-width="1.200"/>${[0, 1, 2].map(i => `<circle cx="${Math.cos(i * 2.094) * r * 0.45}" cy="${Math.sin(i * 2.094) * r * 0.45}" r="${r * 0.14}" fill="#000" opacity=".2"/>`).join('')}<circle r="2.400" fill="#fff3dc"/>`; };
+  function engrenages(root, api, opts) {
+    const set = opts.hard ? DUR : LV; let k = 0, L, on, state, won = false, live = true, t = 0, last = performance.now(), drag = null, wait = 0; root.classList.add('atelier'); root.innerHTML = '<svg viewBox="0 0 100 124"></svg>'; const svg = root.firstChild;
+    const spot = i => ({ x: 50 + (i - (L.tray.length - 1) / 2) * (L.tray.length > 3 ? 24 : 29), y: 109 });
+    const wheels = []; // roues à poser : {t, i axe ou -1, n place dans la boîte}
+    const sens = (d, r) => `<g fill="none" stroke="#ffe9a8" stroke-width="1.600" stroke-linecap="round"><path d="M${-r} 0A${r} ${r} 0 0 1 ${r} 0"/><path d="${d > 0 ? `M${r - 3.4} -2.600L${r} .6L${r + 2.800} -3` : `M${-r - 2.800} -3L${-r} .6L${-r + 3.400} -2.600`}"/></g>`;
+    function load(i) { k = i; L = set[i]; on = axes(L).map(() => 0); wheels.length = 0; L.tray.forEach((t, n) => wheels.push({ t, i: -1, n })); won = false; api.part(i, set.length); api.say(L.txt); draw(); }
+    function draw() {
+      wheels.forEach(w => { if (w.i >= 0) on[w.i] = w.t; }); state = run(L, on); const b = L.but, top = b.t ? rad(b.t) : 12.8;
+      svg.innerHTML = `<rect x="2" y="94" width="96" height="29" rx="6" fill="#3b2710"/><rect x="2" y="94" width="96" height="29" rx="6" fill="none" stroke="#8a6226" stroke-width="1"/>
+        ${axes(L).map(p => `<g transform="translate(${p.x} ${p.y})"><circle r="4.600" fill="#3b2710"/><circle r="4.600" fill="none" stroke="#ffd166" stroke-width=".8" stroke-dasharray="2 1.600"/><circle r="1.700" fill="#ffd166"/></g>`).join('')}
+        <g class="fixe" data-k="m" transform="translate(${L.m.x} ${L.m.y})"><g class="r">${teeth(L.m.t, '#f4774e')}</g><circle r="4" fill="#26404f"/><path d="M1.200-2.800L-2 .5H.2L-1 2.900 2.200-.5H0z" fill="#ffd166"/></g><text x="${L.m.x}" y="${L.m.y + rad(L.m.t) + 5.5}" class="lab">moteur</text>
+        ${b.t ? `<g class="fixe" data-k="b" transform="translate(${b.x} ${b.y})"><g class="r">${teeth(b.t, '#fff3dc')}</g><circle r="4" fill="#a679dd"/><path d="M-1 2v-4l3-.8v4" stroke="#fff" fill="none" stroke-width=".9"/></g>` : ''}
+        ${L.sens ? `<g transform="translate(${b.x} ${b.y})">${sens(L.sens, top + 4)}</g>` : ''}<text x="${b.x}" y="${b.y + top + (b.t ? 5.5 : 5)}" class="lab">${b.t ? 'musique' : 'hélice'}</text>
+        ${wheels.map((w, j) => { const p = w.i >= 0 ? axes(L)[w.i] : spot(w.n); return `<g class="roue" data-j="${j}" transform="translate(${p.x} ${p.y})"><circle r="${rad(w.t) + 1}" fill="transparent"/><g class="r">${teeth(w.t, COL[w.t])}</g></g>`; }).join('')}<g class="pale" transform="translate(${b.x} ${b.y})" pointer-events="none">${b.t ? '' : '<g class="r"><path d="M0 0q3-9 0-16-5 7 0 16zM0 0q-9.300 2-13.900 8 8.600 1 13.900-8zM0 0q6.300 7 13.900 8-3.600-7.500-13.900-8z" fill="#fff3dc" stroke="#26404f" stroke-width=".6"/><circle r="2.400" fill="#e2503f"/></g>'}</g>`;
+    }
+    const at = e => { const m = svg.getScreenCTM(); return { x: (e.clientX - m.e) / m.a, y: (e.clientY - m.f) / m.d }; };
+    svg.addEventListener('pointerdown', e => { const g = e.target.closest('.roue'); if (!g || won) return; const w = wheels[g.dataset.j]; svg.setPointerCapture(e.pointerId); if (w.i >= 0) { on[w.i] = 0; w.i = -1; draw(); } drag = { w, g: svg.querySelector(`.roue[data-j="${wheels.indexOf(w)}"]`) }; svg.appendChild(drag.g); mv(e); Sound.fx('clic'); });
+    const mv = e => { if (!drag) return; const p = at(e); drag.p = p; drag.g.setAttribute('transform', `translate(${p.x} ${p.y - 4})`); }; svg.addEventListener('pointermove', mv);
+    const drop = e => {
+      if (!drag) return; const { w, p } = drag; drag = null; const a = axes(L); let best = -1, d = 12; a.forEach((q, i) => { const k = Math.hypot(q.x - p.x, q.y - p.y + 4); if (k < d && e.type === 'pointerup') { d = k; best = i; } });
+      if (best >= 0) { const o = on.slice(); wheels.forEach(z => { if (z.i === best) z.i = -1; }); o[best] = w.t; if (run(L, o).hit) { api.say('Elle cogne une autre roue : ses dents ne rentrent pas ici.', 'oups'); Sound.fx('soft'); on[best] = 0; } else { w.i = best; on[best] = w.t; Sound.fx('brick'); } }
+      draw(); if (state.ok) { won = true; wait = 2.6; Sound.fx('good'); api.say((opts.hard ? ['Deux fois plus vite ! Une grande roue entraîne une petite : la petite file.', 'Parfait. Les roues du milieu changent le sens, mais pas la vitesse !'] : ['La boîte à musique se réveille !', 'Toutes les roues s’entraînent, comme une chaîne.', 'Bravo ! Deux roues au milieu, et le sens s’inverse.'])[k], 'joie'); }
+      else if (state.jam) { api.say('Crrrac, tout est bloqué ! Deux roues qui se touchent tournent toujours en sens <b>contraire</b>. Ici, elles se battent.', 'oups'); Sound.fx('thud'); } else if (state.turns && best >= 0) api.say(L.sens && state.e.d !== L.sens ? 'Ça tourne… mais dans le mauvais sens. Regarde bien la flèche.' : `Ça tourne ! Mais ${state.e.v > L.vit ? 'trop vite' : 'pas assez vite'}.`, 'pense');
+    };
+    svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', drop);
+    requestAnimationFrame(function f(now) {
+      if (!live) return; requestAnimationFrame(f); const dt = Math.min(0.05, (now - last) / 1000); last = now; if (!L) return; if (!state.jam) t += dt * 0.9; const els = svg.querySelectorAll('.roue'), shake = state.jam ? Math.sin(now / 25) * 0.02 : 0;
+      state.g.forEach((g, i) => { if (i === 0) g.a = t; else if (g.from) { const a = g.from, th = Math.atan2(g.y - a.y, g.x - a.x); g.a = th + Math.PI + ((th - a.a) * a.t - Math.PI) / g.t; } else g.a = 0; const el = i === 0 ? svg.querySelector('[data-k=m]') : g.but ? svg.querySelector('[data-k=b]') : els[[...els].findIndex(z => wheels[z.dataset.j].i === g.i)]; if (el) el.querySelector('.r').setAttribute('transform', `rotate(${(g.a + shake) * 57.2958})`); if (!L.but.t && g === state.e) { const p = svg.querySelector('.pale .r'); if (p) p.setAttribute('transform', `rotate(${g.a * 57.2958})`); } });
+      if (wait > 0) { const w0 = wait; wait -= dt; if (L.but.t && Math.floor(w0 * 4) !== Math.floor(wait * 4)) Sound.fx('bubble'); if (wait <= 0) { if (k + 1 < set.length) load(k + 1); else api.win(); } }
+    });
+    load(0);
+    const place = all => { const s = solve(L)[0]; wheels.forEach(w => { w.i = -1; }); on = on.map(() => 0); let n = 0; s.forEach((t, i) => { if (!t || (!all && n)) return; const w = wheels.find(z => z.t === t && z.i < 0); w.i = i; on[i] = t; n++; }); draw(); return s; };
+    return { stop() { live = false; }, hint(n) { if (won) return 'C’est gagné, regarde !'; if (n === 1) return L.vit ? 'Quand une grande roue entraîne une petite, la petite doit faire plus de tours pour suivre.' : L.sens ? 'Suis le mouvement du doigt : chaque roue tourne à l’envers de sa voisine. Combien de roues faut-il au milieu ?' : 'Regarde l’espace vide autour de l’axe. Faut-il une petite, une moyenne ou une grande roue ?'; const s = solve(L)[0]; if (n === 2) return `Il te faut ${s.filter(Boolean).length > 1 ? 'ces roues' : 'cette roue'} : <b>${s.filter(Boolean).map(t => NOM[t]).join(', ')}</b>.`; place(s.filter(Boolean).length === 1); if (state.ok) { won = true; wait = 2; Sound.fx('good'); return 'Regarde comme les dents s’emboîtent !'; } return 'J’ai posé une première roue au bon endroit.'; }, solve() { if (won) return; place(true); won = true; wait = 0.8; } };
+  }
+
+  /* ---------- Jeu 2 : programmer le robot ---------- A avance, G gauche, D droite. # mur, S départ, B batterie */
+  const PRO = [
+    { g: ['....', '..B.', '.#..', 'S...'], dir: 0, max: 8, txt: 'Le robot ne comprend que trois ordres. Écris sa <b>liste d’ordres</b>, puis lance-le jusqu’à la batterie.' },
+    { g: ['B...#', '###..', '....#', '.##..', 'S.#..'], dir: 0, max: 14, txt: 'Un vrai labyrinthe ! Si ça rate, corrige un morceau de ta liste : c’est ce que font les vrais programmeurs.' },
+    { g: ['...#B', '..#..', '.#..#', '#..#.', 'S.#..'], dir: 1, max: 4, loop: true, txt: 'Seulement <b>4 ordres</b> ! Mais avec la boucle, le robot recommence sa liste sans arrêt. Cherche ce qui se répète.' },
+  ];
+  const D4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  function exec(P, prog) { let x, y, d = P.dir; P.g.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'S') { x = i; y = j; } })); const tr = [{ x, y, d }]; if (!prog.length) return { tr, ok: false }; for (let n = 0; n < (P.loop ? 60 : prog.length); n++) { const c = prog[n % prog.length]; if (c === 'G') d = (d + 3) % 4; else if (c === 'D') d = (d + 1) % 4; else { const a = x + D4[d][0], b = y + D4[d][1], q = P.g[b] && P.g[b][a]; if (!q || q === '#') { tr.push({ x, y, d, i: n % prog.length, hit: true }); return { tr, ok: false, hit: true }; } x = a; y = b; } tr.push({ x, y, d, i: n % prog.length }); if (P.g[y][x] === 'B') return { tr, ok: true }; } return { tr, ok: false }; }
+  function best(P) { if (P.loop) { const A = ['A', 'G', 'D']; for (let n = 1; n <= P.max; n++) for (let c = 0; c < 3 ** n; c++) { const p = []; let q = c; for (let i = 0; i < n; i++) { p.push(A[q % 3]); q = q / 3 | 0; } if (exec(P, p).ok) return p; } return null; }
+    const s = exec(P, []).tr[0], seen = new Set(), Q = [[s.x, s.y, s.d, []]]; while (Q.length) { const [x, y, d, p] = Q.shift(), k = x + ',' + y + ',' + d; if (seen.has(k)) continue; seen.add(k); if (P.g[y][x] === 'B') return p; if (p.length >= P.max) continue; const a = x + D4[d][0], b = y + D4[d][1], c = P.g[b] && P.g[b][a]; if (c && c !== '#') Q.push([a, b, d, p.concat('A')]); Q.push([x, y, (d + 3) % 4, p.concat('G')], [x, y, (d + 1) % 4, p.concat('D')]); } return null; }
+  function robot(root, api) {
+    let k = 0, P, prog = [], busy = false, tm = [], done = false; root.classList.add('prog');
+    root.innerHTML = `<div class="grille"></div><div class="liste" aria-label="Liste d’ordres"></div><div class="ordres"><button data-c="G" aria-label="Tourner à gauche">${Art.ico('left')}<small>gauche</small></button><button data-c="A" aria-label="Avancer">${Art.ico('up')}<small>avance</small></button><button data-c="D" aria-label="Tourner à droite">${Art.ico('right')}<small>droite</small></button><button class="lance" aria-label="Lancer">${Art.ico('play')}<small>lancer</small></button></div>`;
+    const gr = root.querySelector('.grille'), li = root.querySelector('.liste'), IC = { A: 'up', G: 'left', D: 'right' }; const later = (f, t) => tm.push(setTimeout(f, t));
+    function list(at) { li.innerHTML = (P.loop ? `<span class="boucle">${Art.ico('loop')}</span>` : '') + Array.from({ length: P.max }, (_, i) => prog[i] ? `<button data-i="${i}" class="o${prog[i]}${i === at ? ' ici' : ''}" aria-label="Enlever l’ordre ${i + 1}">${Art.ico(IC[prog[i]])}</button>` : '<i></i>').join(''); }
+    function pos(s, still) { const b = gr.querySelector('.bot'); b.style.transition = still ? 'none' : ''; b.style.transform = `translate(${s.x * 100}%,${s.y * 100}%)`; b.firstChild.style.transition = still ? 'none' : ''; b.firstChild.style.transform = `rotate(${s.r !== undefined ? s.r : s.d * 90}deg)`; b.classList.toggle('hit', !!s.hit); }
+    function load(i) { k = i; P = PRO[i]; prog = []; busy = done = false; const n = P.g.length; gr.style.setProperty('--n', n); gr.innerHTML = P.g.map(r => [...r].map(c => `<i class="${c === '#' ? 'mur' : c === 'B' ? 'bat' : ''}">${c === 'B' ? '<svg viewBox="0 0 40 40"><rect x="10" y="9" width="20" height="26" rx="4" fill="#62b866"/><rect x="15" y="5" width="10" height="5" rx="2" fill="#dfe7ea"/><path d="M21 13l-6 9h4l-1 8 7-10h-5z" fill="#fff"/></svg>' : ''}</i>`).join('')).join('') + '<div class="bot"><svg viewBox="0 0 40 40"><rect x="4" y="12" width="6" height="20" rx="3" fill="#26404f"/><rect x="30" y="12" width="6" height="20" rx="3" fill="#26404f"/><rect x="8" y="8" width="24" height="26" rx="7" fill="#f4774e"/><path d="M20 1l7 9H13z" fill="#ffd166"/><circle cx="15" cy="17" r="3.500" fill="#fff"/><circle cx="25" cy="17" r="3.500" fill="#fff"/><circle cx="15" cy="16" r="1.700" fill="#123"/><circle cx="25" cy="16" r="1.700" fill="#123"/></svg></div>'; pos(exec(P, []).tr[0], true); list(); api.part(i, PRO.length); api.say(P.txt); }
+    root.onclick = e => { const b = e.target.closest('button'); if (!b || busy || done) return; if (b.dataset.i !== undefined) { prog.splice(+b.dataset.i, 1); Sound.fx('unbrick'); list(); return; } if (b.dataset.c) { if (prog.length >= P.max) { Sound.fx('soft'); api.say('La liste est pleine. Touche un ordre pour l’enlever.'); return; } prog.push(b.dataset.c); Sound.fx('brick'); list(); return; } if (b.classList.contains('lance')) go(); };
+    function go() {
+      if (!prog.length) return api.say('Ta liste est vide ! Ajoute des ordres avec les flèches.', 'pense'); busy = true; const r = exec(P, prog); let rot = r.tr[0].d * 90, pd = r.tr[0].d;
+      r.tr.forEach((s, n) => { let t = s.d - pd; if (t === 3) t = -1; if (t === -3) t = 1; rot += t * 90; pd = s.d; s.r = rot; later(() => { pos(s); list(s.i); if (n) Sound.fx(s.hit ? 'thud' : 'clic'); }, n * 330); });
+      later(() => { if (r.ok) { done = true; Sound.fx('good'); api.say(['Batterie trouvée ! Il a fait exactement ce que tu as écrit.', 'Quel programme ! Et tu l’as corrigé jusqu’à ce qu’il marche.', 'Quatre ordres pour tout un escalier : c’est la magie des boucles !'][k], 'joie'); later(() => { if (k + 1 < PRO.length) load(k + 1); else api.win(); }, 2400); } else { api.say(r.hit ? 'Boum ! L’ordre encadré l’a envoyé dans le mur. Change ce morceau-là.' : 'Il s’est arrêté trop tôt. Continue ta liste !', r.hit ? 'oups' : 'pense'); later(() => { const s = exec(P, []).tr[0]; pos(s, true); busy = false; }, 1100); } }, r.tr.length * 330 + 150);
+    }
+    load(0);
+    return { stop() { tm.forEach(clearTimeout); }, hint(n) { if (busy || done) return 'Attends, il est en route !'; const s = best(P); if (n === 1) return 'Mets-toi à la place du robot : « gauche » et « droite » le font pivoter sur place, sans avancer.'; if (n === 2) return P.loop ? 'L’escalier, c’est toujours la même marche : avancer, tourner, avancer, tourner de l’autre côté.' : `Le chemin le plus court demande ${s.length} ordres. Commence par ${s.slice(0, 3).map(c => ({ A: 'avance', G: 'gauche', D: 'droite' })[c]).join(', ')}.`; prog = s.slice(0, Math.ceil(s.length * (P.loop ? 0.75 : 0.6))); list(); return 'J’ai écrit le début de la liste. Termine-la !'; }, solve() { if (busy || done) return; prog = best(P); list(); go(); } };
+  }
+
+  const mission = {
+    title: 'Les machines obéissantes', format: 'Construire et programmer',
+    steps: [
+      { t: 'dit', l: [['joie', 'Mon atelier ! C’est ici que je répare ma jambe gauche. Et parfois la droite.'], ['', 'Cette boîte à musique ne joue plus. Il lui manque des <b>roues dentées</b>.'], ['pense', 'Une roue dentée, c’est simple. Mais plusieurs ensemble, ça devient malin.']] },
+      { t: 'jeu', f: engrenages, name: 'La boîte à musique', gain: 0 },
+      { t: 'fait', photo: 'anticythere', alt: 'Un morceau vert-de-gris de la machine d’Anticythère, avec une grande roue', title: 'Un ordinateur vieux de 2 000 ans', text: 'Des plongeurs ont trouvé cette machine dans une épave, près de l’île grecque d’<b>Anticythère</b>. Vois-tu la grande roue en croix ?', plus: 'Elle avait au moins 30 roues dentées. En tournant une manivelle, on pouvait prédire la position de la Lune et même les éclipses ! Il a fallu plus de mille ans avant de refaire des machines aussi compliquées.' },
+      { t: 'dit', l: [['', 'Une machine à roues fait toujours la même chose. Un robot, lui, suit une <b>liste d’ordres</b> : un programme.'], ['oups', 'Mais attention : il obéit <b>exactement</b>. Même aux bêtises.']] },
+      { t: 'jeu', f: robot, name: 'Le robot qui obéit', gain: 1 },
+      { t: 'fait', photo: 'curiosity', alt: 'Le robot Curiosity sur le sol de Mars', title: 'Un robot nommé par une élève', text: 'Voici <b>Curiosity</b>, qui explore la planète Mars. Son nom veut dire « curiosité ». C’est Clara, 12 ans, qui l’a proposé à un concours !', plus: 'Un message met plusieurs minutes pour aller jusqu’à Mars. Impossible de le piloter comme une voiture : on lui envoie une liste d’ordres pour la journée, comme tu viens de le faire.' },
+    ],
+    bonus: { f: engrenages, opts: { hard: true }, name: 'Plus vite, moins vite', text: 'Deux machines où la taille des roues change tout.' },
+    real: { title: 'Le pont de la pomme', text: 'Avec tes briques de construction, fabrique un pont entre deux livres écartés de 25 centimètres. Il doit porter une pomme ! Combien de briques te faut-il, au minimum ?', answer: 'Un secret des ingénieurs : les briques se croisent, comme dans un mur. Et un pont plus épais au milieu plie beaucoup moins. Prends ton pont en photo avant de le démonter !' },
+    asks: [
+      ['Qui a inventé la roue ?', 'Personne ne connaît son nom. Les plus vieilles roues connues ont plus de 5 000 ans. Le plus difficile n’était pas la roue, mais l’axe : il doit être bien droit, bien lisse, et tourner sans se coincer.'],
+      ['À quoi servent les vitesses d’un vélo ?', 'À changer la taille des roues dentées ! Un tour de pédale peut faire beaucoup tourner la roue (rapide mais dur) ou peu (lent mais facile, parfait pour une côte).'],
+      ['Un robot peut-il être curieux ?', 'On peut programmer un robot pour qu’il aille voir ce qu’il connaît le moins. Mais s’émerveiller et se demander pourquoi… pour l’instant, c’est toi la spécialiste ! Enfin, c’est ce que pense Boulon.'],
+    ],
+  };
+  if (typeof module !== 'undefined') module.exports = { LV, DUR, run, solve, PRO, exec, best, mission }; else Mondes.add('invention', mission);
+})();
