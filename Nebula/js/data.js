@@ -1,14 +1,14 @@
 /* Les mondes, et les textes qui ne dépendent pas d'une mission. Les missions sont dans js/mondes/. */
 (function () {
   'use strict';
-  // gains : pièces spéciales, dans l'ordre : mission 1, défi 1, mission 2, défi 2, etc.
+  // gains : pièce spéciale de chaque défi, dans l'ordre des missions. reserve : pièces gardées pour de futures missions, cachées tant qu'on ne les a pas
   const WORLDS = [
-    { id: 'techno', name: 'Turbina', genre: 'Planète des machines et de l’espace', hook: 'Pourquoi la Lune ne nous tombe pas dessus ?', c: '#4aa3e0', d: '#12365c', gains: ['parabole', 'reacteur', 'dome', 'planete', 'engrenage', 'robot', 'ampoule', 'helice'] },
-    { id: 'bio', name: 'Vivalia', genre: 'Planète du vivant', hook: 'De quoi un arbre est-il fait ? Et toi ?', c: '#62b866', d: '#1b4a38', gains: ['arbre', 'tournesol', 'fleurs', 'abeille', 'coeur', 'globule', 'os', 'bulles'] },
-    { id: 'enquete', name: 'Énigma', genre: 'Planète des détectives', hook: 'Qui a croqué la comète en sucre ?', c: '#e06a52', d: '#5a2430', gains: ['lampe', 'telescope', 'porte', 'hublot', 'phare', 'coffret', 'fantome', 'balance'] },
-    { id: 'langue', name: 'Babélia', genre: 'Planète des langues', hook: 'How do you do? Et comment naissent les mots ?', c: '#ef8fb0', d: '#5c2347', gains: ['livre', 'lettre', 'bulle', 'plume', 'bus', 'perroquet', 'cabine', 'tasse'] },
-    { id: 'nombre', name: 'Numéria', genre: 'Planète des nombres et des formes', hook: 'Peut-on voir une multiplication ?', c: '#a679dd', d: '#40265f', gains: ['boulier', 'toupie', 'pyramide', 'spirale', 'cubes', 'infini', 'pizza', 'de'] },
-    { id: 'temps', name: 'Chronoterra', genre: 'Planète de l’histoire et de la géographie', hook: 'Qui était là en premier : toi, la tour Eiffel ou le T. rex ?', c: '#efb335', d: '#5b3d17', gains: ['dino', 'sablier', 'globe', 'voilier', 'moulin', 'boussole', 'temple', 'chateau'] },
+    { id: 'techno', name: 'Turbina', genre: 'Planète des machines et de l’espace', hook: 'Pourquoi la Lune ne nous tombe pas dessus ?', c: '#4aa3e0', d: '#12365c', gains: ['reacteur', 'planete', 'robot', 'helice'], reserve: ['parabole', 'dome', 'engrenage', 'ampoule'] },
+    { id: 'bio', name: 'Vivalia', genre: 'Planète du vivant', hook: 'De quoi un arbre est-il fait ? Et toi ?', c: '#62b866', d: '#1b4a38', gains: ['tournesol', 'abeille', 'globule', 'bulles'], reserve: ['arbre', 'fleurs', 'coeur', 'os'] },
+    { id: 'enquete', name: 'Énigma', genre: 'Planète des détectives', hook: 'Qui a croqué la comète en sucre ?', c: '#e06a52', d: '#5a2430', gains: ['telescope', 'hublot', 'phare', 'balance'], reserve: ['lampe', 'porte', 'coffret', 'fantome'] },
+    { id: 'langue', name: 'Babélia', genre: 'Planète des langues', hook: 'How do you do? Et comment naissent les mots ?', c: '#ef8fb0', d: '#5c2347', gains: ['lettre', 'plume', 'bus', 'perroquet'], reserve: ['livre', 'bulle', 'cabine', 'tasse'] },
+    { id: 'nombre', name: 'Numéria', genre: 'Planète des nombres et des formes', hook: 'Peut-on voir une multiplication ?', c: '#a679dd', d: '#40265f', gains: ['boulier', 'spirale', 'cubes', 'pizza'], reserve: ['toupie', 'pyramide', 'infini', 'de'] },
+    { id: 'temps', name: 'Chronoterra', genre: 'Planète de l’histoire et de la géographie', hook: 'Qui était là en premier : toi, la tour Eiffel ou le T. rex ?', c: '#efb335', d: '#5b3d17', gains: ['dino', 'globe', 'boussole', 'chateau'], reserve: ['sablier', 'voilier', 'moulin', 'temple'] },
   ];
   // version 2 du jeu : cinq mondes. Chacun est devenu une partie d'une planète : [planète, numéro de sa première mission]
   const ANCIEN = { espace: ['techno', 0], invention: ['techno', 2], plantes: ['bio', 0], corps: ['bio', 2] };

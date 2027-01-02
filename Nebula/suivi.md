@@ -8,7 +8,7 @@ Jeu d'exploration et de curiosité pour smartphone, pensé pour des enfants qui 
 Jeu web installable (PWA) en HTML, CSS et JavaScript simples, comme Flacons et Murder : ni compilation, ni serveur, ni coût. La 3D utilise three.js, copié dans le dossier.
 
 - **Adresse :** https://procyon999.github.io/Games/Nebula/ (respecter les majuscules)
-- **État :** version 3 en ligne (six planètes, 24 missions), testée sur PC (janvier 2027).
+- **État :** version 3 en ligne (six planètes, 24 missions). Fiche de fin de mission et nouvelles récompenses en ligne (janvier 2027).
 
 ## Décisions prises
 
@@ -22,13 +22,15 @@ Jeu web installable (PWA) en HTML, CSS et JavaScript simples, comme Flacons et M
 ## Les récompenses
 
 - **Au départ :** seulement la petite scène de la station. Boulon est unique.
-- **Brique de base** (les six premières de la boîte, au choix) : une par bonne réponse au quiz. Chaque question ne rapporte qu'une fois. Une erreur ne coûte rien, la question revient plus tard.
-- **Pièce spéciale :** une à la fin de chaque mission et de chaque défi, la première fois seulement. Ordre dans `gains` (`data.js`) : mission 1, défi 1, mission 2, défi 2, etc. (huit par planète).
+- **Brique de base** (les six premières de la boîte) : une à la fin de chaque mission, et une par bonne réponse au quiz, la première fois seulement. **L'enfant choisit** laquelle, rien n'est tiré au sort. Une erreur ne coûte rien, la question revient plus tard.
+- **Pièce spéciale :** une à la fin de chaque défi, la première fois. Ordre dans `gains` (`data.js`) : une par mission.
+- **Réserve :** 24 pièces spéciales déjà dessinées attendent de futures missions (`reserve` dans `data.js`). Elles sont invisibles dans le jeu, sauf si elles ont été gagnées avant ce changement.
 - **Compteur :** pièces possédées (`owned`) moins pièces posées. Enlever ou annuler rend la pièce.
 
 ## Navigation sur une planète
 
-Premier niveau : classeur, quiz, les quatre missions, questions curieuses, expériences. Chacun ouvre son écran, et la flèche remonte d'un niveau.
+Premier niveau : les quatre missions, le classeur, le quiz, les questions curieuses et les expériences. Chacun ouvre son écran, rangé par mission, et la flèche remonte d'un niveau. **Seul ce qui est débloqué s'affiche** : un écran encore vide n'apparaît pas dans le menu.
+À la fin d'une mission, l'enfant choisit sa brique puis arrive sur la **fiche de la mission**, qui réunit de quoi aller plus loin : défi, quiz, questions curieuses, expérience, jeux à refaire.
 Avant chaque jeu, une fiche explique le concept. Elle rejoint le classeur après le jeu. Les fiches de découverte y entrent dès qu'elles sont lues. Une question du quiz n'apparaît que si sa fiche est dans le classeur.
 
 ## Les missions
@@ -83,7 +85,7 @@ Chaque mission terminée débloque aussi ses trois questions curieuses et son ex
 ## Faire évoluer
 
 - **Changer un texte ou une question :** en bas du fichier du monde. Sans risque.
-- **Nouvelle mission :** un nouveau fichier qui finit par `Mondes.add('monde', mission)`, et deux pièces de plus dans `gains`. L'ordre des missions sur une planète est l'ordre de chargement des fichiers dans `index.html` : **toujours ajouter à la fin**.
+- **Nouvelle mission :** un nouveau fichier qui finit par `Mondes.add('monde', mission)`, et une pièce de plus dans `gains`, à prendre dans `reserve`. L'ordre des missions sur une planète est l'ordre de chargement des fichiers dans `index.html` : **toujours ajouter à la fin**.
 - **Étapes d'une mission (`steps`) :** `dit` (dialogue), `concept` (fiche avant un jeu), `jeu`, `fait` (découverte, avec photo ou dessin).
 - **Enquête en plusieurs étapes :** ajouter `chaine: 'Son nom'` à la mission. « Rejouer un jeu » et `test.html` proposent alors un seul bouton, qui enchaîne tous ses jeux.
 - **Nouvelle question de quiz (`quiz`) :** `[fiche, question, [bonne réponse, fausse, fausse], explication]`. Le jeu mélange les réponses. **L'ajouter à la fin de la liste**, sinon les réussites se décalent.
