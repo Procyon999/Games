@@ -10,11 +10,7 @@
     for (let i = 0; i < (n || 30000); i++) { const r = Math.hypot(x, y), k = -GM / (r * r * r); vx += x * k * dt; vy += y * k * dt; x += vx * dt; y += vy * dt; if (i % 3 === 0) p.push([x, y]); const q = Math.hypot(x, y); if (q < 1) return { p, end: 'sol' }; if (q > 5.2) return { p, end: 'loin' }; const b = Math.atan2(y, x); let d = a - b; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; turn += d; a = b; if (turn >= TAU) return { p, end: 'orbite' }; }
     return { p, end: 'loin' };
   }
-  function canvas(root) {
-    const c = document.createElement('canvas'); c.className = 'toile'; root.appendChild(c); const x = c.getContext('2d'), o = { c, x, w: 0, h: 0 };
-    o.fit = () => { const b = c.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); if (!b.width) return; if (o.w !== b.width || o.h !== b.height) { o.w = b.width; o.h = b.height; c.width = b.width * d; c.height = b.height * d; } x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, o.w, o.h); }; return o;
-  }
-  const loop = f => { let on = true, last = performance.now(); const g = now => { if (!on) return; const dt = Math.min(0.05, (now - last) / 1000); last = now; f(dt, now / 1000); requestAnimationFrame(g); }; requestAnimationFrame(g); return () => { on = false; }; };
+  const canvas = r => Art.toile(r), loop = f => Art.boucle(f);
   const stars = Array.from({ length: 90 }, (_, i) => [(i * 0.618) % 1, (i * 0.377 + 0.1) % 1, 0.5 + (i % 4) * 0.35]);
   const sky = (x, w, h, t) => { stars.forEach((s, i) => { x.globalAlpha = 0.35 + 0.3 * Math.sin(t * 1.3 + i); x.fillStyle = '#fff'; x.fillRect(s[0] * w, s[1] * h, s[2] * 1.5, s[2] * 1.5); }); x.globalAlpha = 1; };
   function ball(x, cx, cy, r, c1, c2, blobs) { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.clip(); x.fillStyle = c1; x.fillRect(cx - r, cy - r, 2 * r, 2 * r); x.fillStyle = c2; (blobs || [[-0.4, -0.3, 0.45], [0.35, 0.1, 0.4], [-0.1, 0.65, 0.35]]).forEach(b => { x.beginPath(); x.ellipse(cx + b[0] * r, cy + b[1] * r, b[2] * r, b[2] * r * 0.7, b[0] * 2, 0, TAU); x.fill(); }); x.fillStyle = 'rgba(8,20,40,.28)'; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.arc(cx - r * 0.28, cy - r * 0.28, r * 1.02, 0, TAU, true); x.fill(); x.restore(); }
@@ -99,20 +95,30 @@
   }
 
   const mission = {
-    title: 'La Lune qui tombe', format: 'Viser et observer',
+    title: 'La Lune qui tombe', format: 'Viser et observer', pitch: 'Tire au canon jusqu’à l’orbite, puis pilote une sonde entre les planètes.',
     steps: [
       { t: 'dit', l: [['pense', 'Capitaine, j’ai une question qui me fait griller un fusible.'], ['oh', 'La Lune est énorme. Elle est lourde. Et <b>rien</b> ne la tient. Pourquoi elle ne nous tombe pas dessus ?'], ['joie', 'Pour comprendre, on va tirer des boules de canon. Très, très fort.']] },
-      { t: 'jeu', f: canon, name: 'Le canon géant', gain: 0 },
-      { t: 'fait', photo: 'iss', alt: 'La Station spatiale internationale au-dessus de la Terre', title: 'La Lune tombe tout le temps !', text: 'Elle tombe vers la Terre, mais elle avance si vite sur le côté qu’elle la <b>rate</b> à chaque fois. C’est ça, être en orbite.', plus: 'La Station spatiale internationale tombe aussi, à 28 000 km/h. Elle fait 16 fois le tour de la Terre par jour. À bord, les astronautes tombent avec elle : voilà pourquoi ils flottent !' },
+      { t: 'concept', id: 'gravite', draw: 'gravite', title: 'La gravité attire tout', text: 'Lâche une balle : elle tombe. La Terre attire tout vers son centre, c’est la <b>gravité</b>. Si tu lances la balle sur le côté, elle fait deux choses en même temps : elle <b>avance</b> et elle <b>tombe</b>.' },
+      { t: 'jeu', f: canon, name: 'Le canon géant' },
+      { t: 'fait', id: 'lune', photo: 'iss', alt: 'La Station spatiale internationale au-dessus de la Terre', title: 'La Lune tombe tout le temps !', text: 'Elle tombe vers la Terre, mais elle avance si vite sur le côté qu’elle la <b>rate</b> à chaque fois. C’est ça, être en orbite.', plus: 'La Station spatiale internationale tombe aussi, à 28 000 km/h. Elle fait 16 fois le tour de la Terre par jour. À bord, les astronautes tombent avec elle : voilà pourquoi ils flottent !' },
       { t: 'dit', l: [['', 'Donc une planète peut <b>courber</b> le chemin de ce qui passe à côté.'], ['joie', 'Les vraies sondes s’en servent pour tourner, sans presque dépenser de carburant. À toi de piloter !']] },
-      { t: 'jeu', f: sonde, name: 'La fronde spatiale', gain: 1 },
+      { t: 'concept', id: 'fronde', draw: 'fronde', title: 'Les planètes courbent la route', text: 'Chaque planète attire ce qui passe près d’elle. Plus elle est <b>massive</b>, plus elle tire fort. Plus on passe <b>près</b>, plus le chemin se courbe.' },
+      { t: 'jeu', f: sonde, name: 'La fronde spatiale' },
     ],
-    bonus: { f: sonde, opts: { hard: true }, name: 'Par l’autre côté', text: 'Deux trajets tordus, avec des murs d’astéroïdes.' },
+    bonus: { f: sonde, opts: { hard: true }, name: 'Par l’autre côté', text: 'Deux trajets tordus, avec des murs d’astéroïdes.', concept: { id: 'vitesse', draw: 'vitesse', title: 'Rapide ou lente ?', text: 'Une sonde <b>rapide</b> file presque tout droit : la planète n’a pas le temps de la dévier. Une sonde <b>lente</b> tourne beaucoup plus. Pour réussir un grand virage, il faut donc choisir la direction <b>et</b> la vitesse.' } },
     real: { title: 'La Lune et le petit pois', text: 'Imagine que la Terre est un petit pois. La Lune est alors une tête d’épingle. À quelle distance faut-il la poser ? Fais ton pari avec un vrai petit pois… puis mesure.', answer: 'À 21 cm ! Presque tout le monde la pose beaucoup trop près. Il y a la place d’aligner 30 Terres entre les deux.' },
     asks: [
       ['Et si la Lune s’arrêtait d’avancer ?', 'Elle tomberait tout droit vers la Terre. Il lui faudrait presque 5 jours pour arriver. Heureusement, rien dans l’espace ne la freine : elle tourne depuis plus de 4 milliards d’années.'],
       ['Pourquoi on ne sent pas la Terre bouger ?', 'La Terre file autour du Soleil à environ 107 000 km/h ! Mais elle ne freine pas et n’accélère pas d’un coup, et tout bouge avec nous. C’est comme dans un train très doux : si tu fermes les yeux, tu te crois à l’arrêt.'],
       ['Un trou noir avale-t-il tout ?', 'Non, il n’aspire pas comme un aspirateur. De loin, on peut tourner autour comme autour d’une étoile. Mais si on s’approche trop, même la lumière ne va pas assez vite pour ressortir.'],
+    ],
+    quiz: [
+      ['gravite', 'Que fait la gravité de la Terre ?', ['Elle attire tout vers son centre', 'Elle pousse tout vers le ciel', 'Elle fait souffler le vent'], 'C’est pour cela qu’un objet lâché tombe.'],
+      ['gravite', 'Avec le canon, que se passait-il si le tir était trop faible ?', ['La boule retombait sur la Terre', 'La boule partait dans l’espace', 'La boule s’arrêtait en l’air'], 'Elle avançait, mais elle tombait avant d’avoir fait le tour.'],
+      ['lune', 'Pourquoi la Lune ne nous tombe-t-elle pas dessus ?', ['Elle avance si vite qu’elle rate la Terre', 'Un fil invisible la retient', 'Elle est trop légère'], 'Elle tombe tout le temps, mais toujours à côté : c’est une orbite.'],
+      ['lune', 'Pourquoi les astronautes flottent-ils dans la Station ?', ['Ils tombent en même temps qu’elle', 'Il n’y a plus du tout de gravité', 'Leur combinaison est gonflée'], 'La gravité est encore très forte là-haut. Mais la Station et eux tombent ensemble.'],
+      ['fronde', 'Quand le chemin d’une sonde se courbe-t-il le plus ?', ['En passant près d’une planète massive', 'En passant loin d’une petite planète', 'Quand il fait nuit'], 'Plus c’est massif et plus c’est près, plus ça attire.'],
+      ['vitesse', 'Deux sondes passent au même endroit. Laquelle tourne le plus ?', ['La plus lente', 'La plus rapide', 'Les deux pareil'], 'La planète a plus de temps pour l’attirer.'],
     ],
   };
   if (typeof module !== 'undefined') module.exports = { shot, fly, solve, LV, HARD, mission }; else Mondes.add('espace', mission);

@@ -39,7 +39,14 @@
   add('helice', 'Hélice', 1, 1, 1, { main: at(G.cyl(0.24, 0.42, 0.5, 16), 0, 0.25, 0), anim: { move: 'whirl', y: 0.66, mat: 'plastic', geo: G.merge([0, 1, 2].map(i => t(at(G.box(0.9, 0.05, 0.22), 0.5, 0, 0, 0.35).rotateY(i * 2.094), '#e2503f')).concat(t(G.ball(0.15, 1), '#f7c443'))) } });
   add('robot', 'Robot danseur', 1, 1, 2, { anim: { move: 'dance', y: 0, mat: 'plastic', geo: G.merge([t(at(G.brick(0.6, 0.62, 0.44, 0.08), 0, 0.36, 0), '#2a9d94'), t(at(G.brick(0.5, 0.42, 0.42, 0.08), 0, 1.06, 0), '#f7c443'), t(at(G.ball(0.08, 1), -0.12, 1.3, 0.2), '#123'), t(at(G.ball(0.08, 1), 0.12, 1.3, 0.2), '#123'), t(at(G.box(0.14, 0.4, 0.2), -0.17, 0.2, 0), '#2c4254'), t(at(G.box(0.14, 0.4, 0.2), 0.17, 0.2, 0), '#2c4254'), t(at(G.cyl(0.06, 0.06, 0.6, 8), -0.42, 0.95, 0, 0, 0, 0.5), '#8fa3ad'), t(at(G.cyl(0.06, 0.06, 0.6, 8), 0.42, 0.62, 0, 0, 0, 0.5), '#8fa3ad')]) } });
 
-  const START = ['b1', 'b2', 'b4', 'b8', 'pente', 'rond', 'hublot', 'boulon'];
+  // missions suivantes
+  add('planete', 'Planète à anneaux', 1, 1, 2, { deco: G.merge([t(at(G.cyl(0.26, 0.36, 0.16), 0, 0.08, 0), '#8fa3ad'), t(at(G.cyl(0.04, 0.04, 0.9, 8), 0, 0.5, 0), '#8fa3ad')]), anim: { move: 'turn', y: 1.3, mat: 'plastic', geo: G.merge([t(G.ball(0.4, 3), '#f7c443'), t(at(G.torus(0.42, 0.03, 30), 0, 0.02, 0, Math.PI / 2), '#f4774e'), t(at(G.at(G.torus(0.62, 0.09, 34), 0, 0, 0, Math.PI / 2, 0, 0, [1, 0.25, 1]), 0, 0, 0, 0.35, 0, 0.2), '#fff3dc')]) } });
+  add('abeille', 'Abeille', 1, 1, 1, { deco: G.merge([t(at(G.cyl(0.3, 0.4, 0.12), 0, 0.06, 0), '#62b866'), t(at(G.cyl(0.03, 0.03, 0.4, 6), 0, 0.3, 0), '#4f9e57')]), anim: { move: 'bob', y: 0.68, mat: 'plastic', geo: G.merge([t(at(G.ball(0.25, 2), 0, 0, 0, 0, 0, 0, [1, 0.95, 1.4]), '#f7c443'), ...[-0.1, 0.1].map(z => t(at(G.torus(0.235, 0.035, 18), 0, 0, z), '#2c4254')), ...[-1, 1].map(s => t(at(G.ball(0.2, 1), s * 0.24, 0.24, -0.04, 0, 0, s * 0.6, [1, 0.18, 0.7]), '#d8f2f7')), ...[-0.1, 0.1].map(x => t(at(G.ball(0.055, 1), x, 0.06, 0.31), '#123'))]) } });
+  add('os', 'Os danseur', 1, 1, 2, { deco: t(at(G.cyl(0.34, 0.42, 0.14), 0, 0.07, 0), '#a679dd'), anim: { move: 'dance', y: 0.2, mat: 'plastic', geo: G.merge([t(at(G.cyl(0.13, 0.13, 1.1, 12), 0, 0.8, 0), '#fff3dc'), ...[[-0.15, 0.2], [0.15, 0.2], [-0.15, 1.42], [0.15, 1.42]].map(q => t(at(G.ball(0.2, 2), q[0], q[1], 0), '#fff3dc')), ...[-0.07, 0.07].map(x => t(at(G.ball(0.04, 1), x, 0.95, 0.12), '#123')), t(at(G.torus(0.06, 0.018, 12, Math.PI), 0, 0.82, 0.12, 0, 0, Math.PI), '#123')]) } });
+  add('ampoule', 'Ampoule géante', 1, 1, 2, { deco: G.merge([t(at(G.cyl(0.26, 0.34, 0.3, 18), 0, 0.15, 0), '#2c4254'), ...[0.36, 0.48, 0.6].map(y => t(at(G.torus(0.22, 0.05, 20), 0, y, 0, Math.PI / 2), '#8fa3ad')), t(at(G.cyl(0.21, 0.21, 0.4, 16), 0, 0.48, 0), '#8fa3ad')]), glass: t(at(G.ball(0.46, 3), 0, 1.15, 0, 0, 0, 0, [1, 1.12, 1]), '#fff0b8'), anim: { move: 'pulse', y: 1.12, mat: 'glow', geo: G.merge([t(G.ball(0.13, 1), '#ffd166'), ...[-1, 1].map(s => t(at(G.cyl(0.02, 0.02, 0.5, 5), s * 0.07, -0.28, 0, 0, 0, s * 0.15), '#f4774e'))]) } });
+
+  // briques de base, gagnées en répondant aux questions. Les autres pièces se gagnent dans les missions ; Boulon est unique.
+  const BASE = ['b1', 'b2', 'b4', 'b8', 'pente', 'rond'], START = [['boulon', 6, 0, 8, 0, 4], ['b4', 7, 0, 5, 0, 7], ['b2', 7, 1, 5, 0, 0], ['rond', 5, 0, 5, 0, 5]];
 
   /* Mouvements : o est un Object3D remis à zéro, k un décalage propre à chaque pièce */
   const MOVE = {
@@ -91,5 +98,5 @@
     for (let i = 0; i < im.data.length; i += 4) { const q = im.data[i + 3]; for (let j = 0; j < 3; j++) { let v = im.data[i + j] / 255; if (q && q < 255) v = Math.min(1, v * 255 / q); im.data[i + j] = 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055); } }
     x.putImageData(im, 0, 0); return shots[key] = cv.toDataURL();
   }
-  window.Pieces = { P, LIST, COLORS, START, SIZE, build, island, foot, thumb };
+  window.Pieces = { P, LIST, COLORS, BASE, START, SIZE, build, island, foot, thumb };
 })();

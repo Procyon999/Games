@@ -63,6 +63,7 @@
     function spawn() { if (!goal || wait || got + items.filter(i => !i.hit).length >= goal + 3) return; while (next < s + 42) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 2.3, m = kind === 'porte' ? new T.Mesh(dg, door) : kind === 'germe' ? new T.Mesh(germ, M.plastic) : new T.Mesh(bg, kind === 'o2' ? bub : gris); m.userData = { s: next, x: Math.cos(a) * r, y: Math.sin(a) * r, k: kind }; scene.add(m); items.push(m); next += kind === 'porte' ? 15 : kind === 'germe' ? 8 : 7; } }
     const view = {
       scene, camera, resize(w, h) { camera.fov = h > w ? 72 : 56; },
+      ou(a, b) { const k = 5.4 / Math.min(Gl.w, Gl.h * 0.7); return [Gl.w / 2 + a / k, Gl.h * 0.48 - b / k]; },
       steer(px, py) { const k = 5.4 / Math.min(Gl.w, Gl.h * 0.7); gx = (px - Gl.w / 2) * k; gy = -(py - Gl.h * 0.48) * k; const d = Math.hypot(gx, gy); if (d > 2.7) { gx *= 2.7 / d; gy *= 2.7 / d; } },
       down(px, py) { view.steer(px, py); }, drag(dx, dy, px, py) { view.steer(px, py); },
       update(dt, time) {
@@ -78,25 +79,36 @@
       },
     };
     Gl.use(view); step(0);
-    return { stop() { dead = true; geo.dispose(); }, hint(n) { if (wait) return 'Pense à ce que fait chaque organe. Tu peux essayer, on ne perd jamais rien !'; if (n === 1) return 'Pose ton doigt et garde-le appuyé : le globule le suit.'; speed = 6.5; return n === 2 ? 'J’ai ralenti le courant. Vise à l’avance : mets-toi sur la route de la bulle.' : 'Le courant est calme. Prends ton temps, il en viendra toujours d’autres.'; }, solve() { if (wait) { const b = [...ask.querySelectorAll('button')]; b.forEach(q => !ask.hidden && q.click()); } else if (goal) { goal = 0; step(stage + 1); } }, view, state: () => ({ stage, got, goal, wait, items: items.map(m => m.userData), s, x, y }) };
+    return { stop() { dead = true; geo.dispose(); }, hint(n) { if (wait) return 'Pense à ce que fait chaque organe. Tu peux essayer, on ne perd jamais rien !'; if (n === 1) return 'Pose ton doigt et garde-le appuyé : le globule le suit.'; speed = 6.5; return n === 2 ? 'J’ai ralenti le courant. Vise à l’avance : mets-toi sur la route de la bulle.' : 'Le courant est calme. Prends ton temps, il en viendra toujours d’autres.'; }, solve() { if (wait) { const b = [...ask.querySelectorAll('button')]; b.forEach(q => !ask.hidden && q.click()); } else if (goal) { goal = 0; step(stage + 1); } }, view, ecran() { V.copy(me.position).project(camera); return [(V.x + 1) / 2 * Gl.w, (1 - V.y) / 2 * Gl.h]; }, doigt: (a, b) => view.ou(a, b), state: () => ({ stage, got, goal, wait, items: items.map(m => m.userData), s, x, y }) };
   }
 
   const mission = {
-    title: 'Mission globule rouge', format: 'Arcade et rythme',
+    title: 'Mission globule rouge', format: 'Arcade et rythme', pitch: 'Fais battre un cœur, puis voyage dans le sang, en taille mini.',
     steps: [
       { t: 'dit', l: [['', 'Pose ta main sur ta poitrine, un peu à gauche du milieu. Tu le sens ? Boum, boum.'], ['pense', 'Il ne s’arrête jamais. Mais pourquoi va-t-il plus vite quand tu cours ?'], ['joie', 'Prends sa place ! Je m’occupe de courir.']] },
-      { t: 'jeu', f: coeur, name: 'À toi de battre', gain: 0 },
-      { t: 'fait', draw: 'coeurs', title: 'Ton cœur bat 100 000 fois par jour', text: 'Quand tu cours, tes muscles ont besoin de plus d’oxygène. Le cœur accélère pour leur envoyer le sang <b>plus vite</b>.', plus: 'Plus un animal est petit, plus son cœur va vite, en général. Un colibri peut dépasser 1 000 battements par minute. Une baleine bleue qui plonge peut descendre à 2 !' },
+      { t: 'concept', id: 'pompe', draw: 'pompe', title: 'Ton cœur est une pompe', text: 'Ton cœur est un <b>muscle creux</b>, gros comme ton poing. Chaque fois qu’il se serre, il pousse le sang dans tout ton corps. Le sang apporte aux muscles de l’oxygène et du sucre : c’est leur <b>énergie</b>.' },
+      { t: 'jeu', f: coeur, name: 'À toi de battre' },
+      { t: 'fait', id: 'coeurs', draw: 'coeurs', title: 'Ton cœur bat 100 000 fois par jour', text: 'Quand tu cours, tes muscles ont besoin de plus d’oxygène. Le cœur accélère pour leur envoyer le sang <b>plus vite</b>.', plus: 'Plus un animal est petit, plus son cœur va vite, en général. Un colibri peut dépasser 1 000 battements par minute. Une baleine bleue qui plonge peut descendre à 2 !' },
       { t: 'dit', l: [['oh', 'Et si on allait voir à l’intérieur ? J’ai une machine à rétrécir.'], ['', 'Tu vas devenir un <b>globule rouge</b> : un livreur d’oxygène. Accroche-toi.']] },
-      { t: 'jeu', f: voyage, name: 'Le grand voyage', gain: 1 },
-      { t: 'fait', photo: 'sang', alt: 'Cellules du sang vues au microscope électronique', title: 'Voici de vraies cellules du sang', text: 'Cette photo a été prise avec un microscope très puissant. Les coussins creux sont des <b>globules rouges</b>. Les boules pleines de petits bras sont des globules blancs.', plus: 'Une seule goutte de sang contient des millions de globules rouges. Ton corps en fabrique environ deux millions… par seconde !' },
+      { t: 'concept', id: 'circuit', draw: 'circuit', title: 'Le sang tourne en rond', text: 'Dans les <b>poumons</b>, le sang prend l’oxygène de l’air. Le <b>cœur</b> l’envoie partout. Le sang revient avec un gaz usé, le dioxyde de carbone. Il le rapporte aux poumons, et tu le souffles. Puis tout recommence !' },
+      { t: 'jeu', f: voyage, name: 'Le grand voyage' },
+      { t: 'fait', id: 'sang', photo: 'sang', alt: 'Cellules du sang vues au microscope électronique', title: 'Voici de vraies cellules du sang', text: 'Cette photo a été prise avec un microscope très puissant. Les coussins creux sont des <b>globules rouges</b>. Les boules pleines de petits bras sont des globules blancs.', plus: 'Une seule goutte de sang contient des millions de globules rouges. Ton corps en fabrique environ deux millions… par seconde !' },
     ],
-    bonus: { f: voyage, opts: { chasse: true }, name: 'Garde du corps', text: 'Deviens un globule blanc et gobe douze microbes.' },
+    bonus: { f: voyage, opts: { chasse: true }, name: 'Garde du corps', text: 'Deviens un globule blanc et gobe douze microbes.', concept: { id: 'defense', draw: 'defense', title: 'Tes gardes du corps', text: 'Des microbes entrent parfois, par exemple par une égratignure. Les <b>globules blancs</b> les repèrent, et certains les avalent tout entiers. D’autres gardent le souvenir du microbe pour réagir plus vite la prochaine fois : c’est aussi l’idée des <b>vaccins</b>.' } },
     real: { title: 'Compte ton moteur', text: 'Pose deux doigts sur le côté de ton cou, sous la mâchoire. Compte les battements pendant 30 secondes. Fais ensuite 30 sauts, et recompte tout de suite. Devine d’abord : combien de plus ?', answer: 'Multiplie par 2 pour avoir les battements par minute. Au repos, un enfant est souvent entre 70 et 110. Après les sauts, ça monte beaucoup, puis ça redescend en quelques minutes.' },
     asks: [
       ['Pourquoi le sang est-il rouge ?', 'Les globules rouges contiennent du fer, qui accroche l’oxygène. C’est lui qui donne cette couleur. La pieuvre utilise du cuivre à la place : son sang est bleu !'],
       ['Pourquoi les bébés ont plus d’os que les adultes ?', 'Un bébé a près de 300 morceaux d’os, un adulte seulement 206. Aucun ne disparaît : en grandissant, plusieurs se soudent, par exemple ceux du crâne.'],
       ['Que fait le cerveau quand on dort ?', 'Il travaille ! Il trie les souvenirs de la journée et range ce que tu as appris. Bien dormir aide vraiment à retenir.'],
+    ],
+    quiz: [
+      ['pompe', 'Qu’est-ce que le cœur ?', ['Un muscle creux qui pousse le sang', 'Un os tout rond', 'Une réserve d’air'], 'Il se serre et se relâche, toute ta vie.'],
+      ['coeurs', 'Pourquoi ton cœur bat-il plus vite quand tu cours ?', ['Tes muscles veulent plus d’oxygène', 'Il a peur', 'Pour faire du bruit'], 'Le sang doit arriver plus vite, comme quand Boulon courait.'],
+      ['coeurs', 'Lequel a le cœur qui bat le plus vite ?', ['Le colibri', 'La baleine bleue', 'Toi'], 'En général, plus un animal est petit, plus son cœur va vite.'],
+      ['circuit', 'Où le sang prend-il l’oxygène ?', ['Dans les poumons', 'Dans l’estomac', 'Dans les pieds'], 'C’est là que passe l’air que tu respires.'],
+      ['circuit', 'Dans le voyage, où fallait-il déposer le gaz usé ?', ['Dans les poumons', 'Dans les oreilles', 'Dans le cerveau'], 'Tu le souffles ensuite dehors, sans y penser.'],
+      ['sang', 'À quoi ressemble un globule rouge ?', ['À un coussin creux', 'À une étoile', 'À un petit cube'], 'Tu l’as vu sur la vraie photo.'],
+      ['defense', 'Qui attrape les microbes dans ton corps ?', ['Les globules blancs', 'Les globules rouges', 'Les os'], 'Ce sont tes gardes du corps.'],
     ],
   };
   Mondes.add('corps', mission);

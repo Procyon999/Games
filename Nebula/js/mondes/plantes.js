@@ -74,21 +74,32 @@
   }
 
   const mission = {
-    title: 'La serre qui fait la tête', format: 'Expérimenter',
+    title: 'La serre qui fait la tête', format: 'Expérimenter', pitch: 'Soigne trois plantes grognons, puis guide la lumière au fond d’une grotte.',
     steps: [
       { t: 'dit', l: [['oups', 'J’ai voulu m’occuper des plantes du labo. J’ai donné la même chose à toutes… et elles boudent.'], ['pense', 'Je crois que chacune a ses goûts. Mais une plante, ça ne parle pas. Enfin… pas avec des mots.']] },
-      { t: 'jeu', f: serre, name: 'Trois plantes grognons', gain: 0 },
-      { t: 'fait', draw: 'saule', title: 'Un arbre est surtout fait d’air !', text: 'Il y a 400 ans, un savant a planté un petit saule dans un pot. Cinq ans plus tard, l’arbre avait pris <b>74 kilos</b>… et la terre n’avait presque rien perdu !', plus: 'Où a-t-il trouvé sa matière ? Dans l’eau et dans l’air. Avec la lumière du soleil, les feuilles transforment l’eau et un gaz de l’air en sucre, puis en bois. Ça s’appelle la photosynthèse.' },
+      { t: 'concept', id: 'besoins', draw: 'besoins', title: 'Chaque plante a ses goûts', text: 'Une plante a besoin d’<b>eau</b> et de <b>lumière</b>, mais pas toujours autant. Tout dépend de l’endroit d’où elle vient. Une plante ne parle pas : ce sont ses feuilles qui racontent ce qui ne va pas.' },
+      { t: 'jeu', f: serre, name: 'Trois plantes grognons' },
+      { t: 'fait', id: 'saule', draw: 'saule', title: 'Un arbre est surtout fait d’air !', text: 'Il y a 400 ans, un savant a planté un petit saule dans un pot. Cinq ans plus tard, l’arbre avait pris <b>74 kilos</b>… et la terre n’avait presque rien perdu !', plus: 'Où a-t-il trouvé sa matière ? Dans l’eau et dans l’air. Avec la lumière du soleil, les feuilles transforment l’eau et un gaz de l’air en sucre, puis en bois. Ça s’appelle la photosynthèse.' },
       { t: 'dit', l: [['', 'Sans lumière, pas de repas pour les plantes.'], ['oh', 'Justement, j’ai trouvé des fleurs endormies au fond d’une grotte ! Il faut leur apporter du soleil.']] },
-      { t: 'jeu', f: miroirs, name: 'La grotte aux miroirs', gain: 1 },
-      { t: 'fait', photo: 'dionee', alt: 'Une dionée attrape-mouche ouverte, avec ses petits poils', title: 'Une plante qui compte jusqu’à deux', text: 'La dionée attrape des insectes. Vois-tu les petits poils au milieu du piège ? Si on en touche un, rien ne se passe. Si on en touche <b>deux fois</b> en vingt secondes environ, clac !', plus: 'Ça lui évite de se fermer pour une goutte de pluie. Elle mange des insectes parce qu’elle pousse dans une terre très pauvre.' },
+      { t: 'concept', id: 'lumiere', draw: 'lumiere', title: 'La lumière va tout droit', text: 'La lumière voyage toujours <b>en ligne droite</b>. Quand elle touche un miroir, elle rebondit, comme une balle contre un mur. Si tu penches le miroir autrement, elle part dans une autre direction.' },
+      { t: 'jeu', f: miroirs, name: 'La grotte aux miroirs' },
+      { t: 'fait', id: 'dionee', photo: 'dionee', alt: 'Une dionée attrape-mouche ouverte, avec ses petits poils', title: 'Une plante qui compte jusqu’à deux', text: 'La dionée attrape des insectes. Vois-tu les petits poils au milieu du piège ? Si on en touche un, rien ne se passe. Si on en touche <b>deux fois</b> en vingt secondes environ, clac !', plus: 'Ça lui évite de se fermer pour une goutte de pluie. Elle mange des insectes parce qu’elle pousse dans une terre très pauvre.' },
     ],
-    bonus: { f: miroirs, opts: { hard: true }, name: 'Le grand jardin endormi', text: 'Deux grandes grottes, avec trois puis quatre fleurs.' },
+    bonus: { f: miroirs, opts: { hard: true }, name: 'Le grand jardin endormi', text: 'Deux grandes grottes, avec trois puis quatre fleurs.', concept: { id: 'detour', draw: 'detour', title: 'Prendre le chemin à l’envers', text: 'La lumière peut rebondir sur beaucoup de miroirs à la suite. Quand le chemin est long, les savants ont une astuce : partir <b>de l’arrivée</b> et remonter vers le départ. Les deux bouts finissent par se rejoindre !' } },
     real: { title: 'La graine dans le placard', text: 'Mets quelques lentilles sur du coton mouillé, dans deux petits verres. Pose l’un près d’une fenêtre, l’autre dans un placard tout noir. Laquelle sera la plus grande dans une semaine ? Fais ton pari !', answer: 'Souvent, c’est celle du placard ! Elle s’étire à toute vitesse pour chercher la lumière. Mais elle est pâle et toute molle. Celle de la fenêtre est plus petite, verte et solide.' },
     asks: [
       ['Une plante peut-elle vivre sans terre ?', 'Oui ! Il lui faut de l’eau, des sels minéraux, de l’air et de la lumière. Des astronautes ont déjà mangé de la salade cultivée sans terre de jardin, dans la Station spatiale.'],
       ['Pourquoi les feuilles sont vertes ?', 'La lumière du soleil contient toutes les couleurs. La feuille utilise surtout le rouge et le bleu pour se nourrir. Le vert lui sert moins : elle en renvoie une partie, et c’est lui que tu vois.'],
       ['Quel est le plus vieil arbre du monde ?', 'Un pin de Californie surnommé Mathusalem a plus de 4 800 ans. Il poussait déjà quand les Égyptiens ont construit la grande pyramide ! L’endroit exact est gardé secret pour le protéger.'],
+    ],
+    quiz: [
+      ['besoins', 'Pourquoi ne faut-il pas arroser un cactus autant qu’une fougère ?', ['Ses racines se noieraient', 'Il deviendrait bleu', 'Il pousserait trop vite'], 'Il vient du désert et garde l’eau dans son gros ventre.'],
+      ['besoins', 'Dans la serre, que manquait-il à une plante toute pâle ?', ['De la lumière', 'De l’eau', 'De la musique'], 'Sans assez de lumière, les feuilles perdent leur beau vert.'],
+      ['saule', 'D’où vient surtout la matière d’un arbre ?', ['De l’eau et de l’air', 'De la terre', 'Des vers de terre'], 'Le petit saule a pris 74 kilos, et la terre presque rien perdu !'],
+      ['saule', 'Comment s’appelle la « cuisine » des feuilles avec la lumière ?', ['La photosynthèse', 'La photographie', 'La gravité'], 'Elles transforment l’eau et un gaz de l’air en sucre.'],
+      ['lumiere', 'Comment voyage la lumière ?', ['En ligne droite', 'En zigzag', 'En rond'], 'C’est pour cela qu’il fallait des miroirs pour tourner dans la grotte.'],
+      ['dionee', 'Combien de fois faut-il toucher les poils de la dionée pour que le piège se ferme ?', ['Deux fois', 'Une fois', 'Dix fois'], 'Elle évite ainsi de se fermer pour une goutte de pluie.'],
+      ['detour', 'Quelle astuce aide à trouver un long chemin ?', ['Partir de l’arrivée', 'Aller plus vite', 'Fermer les yeux'], 'On remonte vers le départ, et les deux bouts se rejoignent.'],
     ],
   };
   if (typeof module !== 'undefined') module.exports = { make, trace, NIV, DUR, PL, signe, mission }; else Mondes.add('plantes', mission);

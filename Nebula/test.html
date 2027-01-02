@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nébula : tester les jeux</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d1a2b">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  html, body { height: auto; min-height: 100%; overflow: visible; }
+  main { width: min(640px, 100%); margin: 0 auto; padding: calc(var(--t) + 16px) 14px calc(var(--b) + 28px); }
+  main > h1 { font-size: 32px; } main > p { margin: 8px 0 14px; }
+  .etat { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; margin: 0 -14px 14px; padding: calc(var(--t) + 10px) 14px 10px; background: var(--nuit); font-weight: 700; }
+  .etat i { flex: 1; height: 12px; border-radius: 6px; background: #2a3d54; overflow: hidden; } .etat i::before { content: ''; display: block; height: 100%; width: var(--p, 0); background: #8fd07f; }
+  main section { background: var(--creme); color: var(--encre); border-radius: 18px; border-left: 9px solid var(--c); padding: 14px 12px 6px 14px; margin-bottom: 14px; }
+  main h2 { font-size: 23px; display: flex; justify-content: space-between; gap: 10px; } main h2 span { font: 700 16px Andika, sans-serif; white-space: nowrap; align-self: center; }
+  main h3 { margin: 12px 0 0; font-size: 15px; color: #8d3a1c; }
+  .ligne { display: flex; align-items: center; border-top: 1px solid #e3d5b6; } h3 + .ligne { border-top: 0; }
+  .ligne label { display: grid; place-items: center; width: 52px; height: 58px; flex: none; margin-left: -8px; cursor: pointer; } .ligne input { width: 28px; height: 28px; margin: 0; accent-color: #256b33; cursor: pointer; }
+  .ligne input:focus-visible, .ligne button:focus-visible { outline: 3px solid #15293a; outline-offset: 2px; }
+  .ligne button { flex: 1; min-width: 0; min-height: 58px; display: flex; align-items: center; gap: 8px; text-align: left; font-weight: 700; line-height: 1.25; } .ligne button span { flex: 1; } .ligne button small { font-weight: 400; display: block; font-size: 15px; }
+  .ligne .joue { flex: none; background: #e9dcc0; border-radius: 9px; padding: 7px 13px; } .vu button > span { color: #256b33; }
+  #cadre { position: fixed; inset: 0; z-index: 5; background: var(--nuit); } #cadre iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tester les jeux</h1>
+  <p>Touche un jeu pour le lancer, puis coche-le quand il te convient. Rien ici ne change la vraie partie.</p>
+  <div class="etat" role="status"><b></b><i></i></div>
+  <div id="liste"></div>
+  <button class="btn" id="vider">Tout décocher</button>
+</main>
+<div id="cadre" hidden></div>
+<div id="modal" hidden></div>
+<script src="js/art.js"></script>
+<script src="js/data.js"></script>
+<script src="js/mondes/espace.js"></script>
+<script src="js/mondes/espace2.js"></script>
+<script src="js/mondes/plantes.js"></script>
+<script src="js/mondes/plantes2.js"></script>
+<script src="js/mondes/corps.js"></script>
+<script src="js/mondes/corps2.js"></script>
+<script src="js/mondes/enquete.js"></script>
+<script src="js/mondes/enquete2.js"></script>
+<script src="js/mondes/invention.js"></script>
+<script src="js/mondes/invention2.js"></script>
+<script>
+/* Liste construite à partir des missions : un nouveau jeu y apparaît tout seul.
+   Chaque jeu est le vrai, ouvert dans index.html#essai=monde.mission.étape (« d » pour le défi). */
+(function () {
+  'use strict';
+  const KEY = 'nebula.essais', $ = s => document.querySelector(s), cadre = $('#cadre'), modal = $('#modal'), nb = s => s.replace(/ ([?!:;])/g, '\u00a0$1');
+  let vus = []; try { vus = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { /* stockage refusé */ }
+  const mondes = Data.WORLDS.map(w => ({ w, m: Mondes.all[w.id].map((m, i) => ({ m, l: Mondes.jeux(m).map(j => ({ s: j, k: `${w.id}.${i}.${j.l[0]}`, n: j.l.length })).concat({ s: m.bonus, k: `${w.id}.${i}.d`, d: true }) })) }));
+  const jeux = mondes.flatMap(q => q.m.flatMap(m => m.l));
+  $('#liste').innerHTML = mondes.map(({ w, m }) => `<section data-w="${w.id}" style="--c:${w.c}"><h2>${w.name}<span></span></h2>${m.map(({ m, l }, i) => `<h3>Mission ${i + 1} : ${nb(m.title)}</h3>${l.map(({ s, k, d, n }) => `<div class="ligne" data-k="${k}"><label><input type="checkbox" aria-label="${nb(s.name)} : testé"></label><button><span>${nb(s.name)}${d ? '<small>Défi</small>' : n > 1 ? `<small>${n} étapes à la suite</small>` : ''}</span><b class="joue">Jouer</b></button></div>`).join('')}`).join('')}</section>`).join('');
+
+  function maj() {
+    const ok = l => l.filter(q => vus.includes(q.k)).length, n = ok(jeux);
+    document.querySelectorAll('.ligne').forEach(l => { const v = vus.includes(l.dataset.k); l.classList.toggle('vu', v); l.querySelector('input').checked = v; });
+    mondes.forEach(({ w, m }) => { const l = m.flatMap(q => q.l); $(`[data-w=${w.id}] h2 span`).textContent = `${ok(l)} / ${l.length}`; });
+    $('.etat b').textContent = `${n} / ${jeux.length} testés`; $('.etat i').style.setProperty('--p', n / jeux.length * 100 + '%');
+  }
+  function coche(k, v) { vus = vus.filter(q => q !== k); if (v) vus.push(k); try { localStorage.setItem(KEY, JSON.stringify(vus)); } catch (e) { /* stockage refusé */ } maj(); }
+
+  let jeu = null;
+  function lance(k) { ferme(); jeu = k; const f = document.createElement('iframe'); f.allow = 'autoplay'; f.title = jeux.find(q => q.k === k).s.name; f.src = 'index.html#essai=' + k; cadre.append(f); cadre.hidden = false; document.body.style.overflow = 'hidden'; f.focus(); }
+  function ferme() { cadre.innerHTML = ''; cadre.hidden = true; modal.hidden = true; modal.innerHTML = ''; document.body.style.overflow = ''; }
+  // le bouton « retour » du téléphone ramène à la liste
+  function ouvre(k) { history.pushState({ jeu: 1 }, ''); lance(k); }
+  const liste = () => history.back();
+  window.addEventListener('popstate', ferme);
+  window.addEventListener('message', e => {
+    const f = cadre.firstChild; if (!f || e.source !== f.contentWindow) return;
+    if (e.data === 'quitter') liste();
+    if (e.data === 'fini') { modal.innerHTML = `<div class="feuille" role="dialog" aria-modal="true"><h2>Jeu terminé !</h2><p>${nb(jeux.find(q => q.k === jeu).s.name)}</p><button class="btn main" data-a="ok">Cocher comme testé</button><button class="btn" data-a="encore">Rejouer</button><button class="btn" data-a="non">Revenir à la liste sans cocher</button></div>`; modal.hidden = false; modal.querySelector('.btn').focus(); }
+  });
+  modal.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'encore') return lance(jeu); if (b.dataset.a === 'ok') coche(jeu, true); liste(); });
+  $('#liste').addEventListener('change', e => coche(e.target.closest('.ligne').dataset.k, e.target.checked));
+  $('#liste').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ouvre(b.parentNode.dataset.k); });
+  $('#vider').onclick = () => { if (vus.length && confirm('Décocher tous les jeux ?')) { vus = []; coche('', false); } };
+  maj();
+})();
+</script>
+</body>
+</html>

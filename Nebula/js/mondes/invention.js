@@ -89,21 +89,32 @@
   }
 
   const mission = {
-    title: 'Les machines obéissantes', format: 'Construire et programmer',
+    title: 'Les machines obéissantes', format: 'Construire et programmer', pitch: 'Répare une boîte à musique, puis écris les ordres d’un robot.',
     steps: [
       { t: 'dit', l: [['joie', 'Mon atelier ! C’est ici que je répare ma jambe gauche. Et parfois la droite.'], ['', 'Cette boîte à musique ne joue plus. Il lui manque des <b>roues dentées</b>.'], ['pense', 'Une roue dentée, c’est simple. Mais plusieurs ensemble, ça devient malin.']] },
-      { t: 'jeu', f: engrenages, name: 'La boîte à musique', gain: 0 },
-      { t: 'fait', photo: 'anticythere', alt: 'Un morceau vert-de-gris de la machine d’Anticythère, avec une grande roue', title: 'Un ordinateur vieux de 2 000 ans', text: 'Des plongeurs ont trouvé cette machine dans une épave, près de l’île grecque d’<b>Anticythère</b>. Vois-tu la grande roue en croix ?', plus: 'Elle avait au moins 30 roues dentées. En tournant une manivelle, on pouvait prédire la position de la Lune et même les éclipses ! Il a fallu plus de mille ans avant de refaire des machines aussi compliquées.' },
+      { t: 'concept', id: 'roues', draw: 'roues', title: 'Des dents qui se poussent', text: 'Quand une roue dentée tourne, ses dents poussent celles de sa voisine. Deux roues qui se touchent tournent toujours en <b>sens contraire</b>. Pour aller plus loin, on ajoute des roues au milieu, comme une chaîne.' },
+      { t: 'jeu', f: engrenages, name: 'La boîte à musique' },
+      { t: 'fait', id: 'anticythere', photo: 'anticythere', alt: 'Un morceau vert-de-gris de la machine d’Anticythère, avec une grande roue', title: 'Un ordinateur vieux de 2 000 ans', text: 'Des plongeurs ont trouvé cette machine dans une épave, près de l’île grecque d’<b>Anticythère</b>. Vois-tu la grande roue en croix ?', plus: 'Elle avait au moins 30 roues dentées. En tournant une manivelle, on pouvait prédire la position de la Lune et même les éclipses ! Il a fallu plus de mille ans avant de refaire des machines aussi compliquées.' },
       { t: 'dit', l: [['', 'Une machine à roues fait toujours la même chose. Un robot, lui, suit une <b>liste d’ordres</b> : un programme.'], ['oups', 'Mais attention : il obéit <b>exactement</b>. Même aux bêtises.']] },
-      { t: 'jeu', f: robot, name: 'Le robot qui obéit', gain: 1 },
-      { t: 'fait', photo: 'curiosity', alt: 'Le robot Curiosity sur le sol de Mars', title: 'Un robot nommé par une élève', text: 'Voici <b>Curiosity</b>, qui explore la planète Mars. Son nom veut dire « curiosité ». C’est Clara, 12 ans, qui l’a proposé à un concours !', plus: 'Un message met plusieurs minutes pour aller jusqu’à Mars. Impossible de le piloter comme une voiture : on lui envoie une liste d’ordres pour la journée, comme tu viens de le faire.' },
+      { t: 'concept', id: 'programme', draw: 'programme', title: 'Un programme est une liste', text: 'Un robot ne devine rien. Il lit ses ordres <b>un par un</b>, dans l’ordre. Une erreur dans la liste s’appelle un <b>bug</b> : tous les programmeurs en font, puis ils cherchent et corrigent. Et pour répéter, ils utilisent une <b>boucle</b>.' },
+      { t: 'jeu', f: robot, name: 'Le robot qui obéit' },
+      { t: 'fait', id: 'curiosity', photo: 'curiosity', alt: 'Le robot Curiosity sur le sol de Mars', title: 'Un robot nommé par une élève', text: 'Voici <b>Curiosity</b>, qui explore la planète Mars. Son nom veut dire « curiosité ». C’est Clara, 12 ans, qui l’a proposé à un concours !', plus: 'Un message met plusieurs minutes pour aller jusqu’à Mars. Impossible de le piloter comme une voiture : on lui envoie une liste d’ordres pour la journée, comme tu viens de le faire.' },
     ],
-    bonus: { f: engrenages, opts: { hard: true }, name: 'Plus vite, moins vite', text: 'Deux machines où la taille des roues change tout.' },
+    bonus: { f: engrenages, opts: { hard: true }, name: 'Plus vite, moins vite', text: 'Deux machines où la taille des roues change tout.', concept: { id: 'rapport', draw: 'rapport', title: 'Petite roue, grande vitesse', text: 'Une roue de 16 dents entraîne une roue de 8 dents. Quand la grande fait un tour, elle pousse 16 dents : la petite doit donc faire <b>deux tours</b> ! Dans l’autre sens, une petite roue fait tourner une grande plus lentement.' } },
     real: { title: 'Le pont de la pomme', text: 'Avec tes briques de construction, fabrique un pont entre deux livres écartés de 25 centimètres. Il doit porter une pomme ! Combien de briques te faut-il, au minimum ?', answer: 'Un secret des ingénieurs : les briques se croisent, comme dans un mur. Et un pont plus épais au milieu plie beaucoup moins. Prends ton pont en photo avant de le démonter !' },
     asks: [
       ['Qui a inventé la roue ?', 'Personne ne connaît son nom. Les plus vieilles roues connues ont plus de 5 000 ans. Le plus difficile n’était pas la roue, mais l’axe : il doit être bien droit, bien lisse, et tourner sans se coincer.'],
       ['À quoi servent les vitesses d’un vélo ?', 'À changer la taille des roues dentées ! Un tour de pédale peut faire beaucoup tourner la roue (rapide mais dur) ou peu (lent mais facile, parfait pour une côte).'],
       ['Un robot peut-il être curieux ?', 'On peut programmer un robot pour qu’il aille voir ce qu’il connaît le moins. Mais s’émerveiller et se demander pourquoi… pour l’instant, c’est toi la spécialiste ! Enfin, c’est ce que pense Boulon.'],
+    ],
+    quiz: [
+      ['roues', 'Deux roues dentées se touchent. Comment tournent-elles ?', ['En sens contraire', 'Dans le même sens', 'Une seule tourne'], 'Chaque roue pousse sa voisine dans l’autre sens.'],
+      ['roues', 'Dans la boîte à musique, que se passait-il si deux roues se battaient ?', ['Tout se bloquait', 'Elles allaient plus vite', 'Elles changeaient de couleur'], 'Crrrac ! Trois roues qui se touchent toutes ne peuvent pas tourner.'],
+      ['anticythere', 'À quoi servait la machine d’Anticythère ?', ['À prédire la Lune et les éclipses', 'À moudre du blé', 'À jouer de la musique'], 'Elle a environ 2 000 ans et au moins 30 roues dentées.'],
+      ['programme', 'Comment s’appelle une erreur dans un programme ?', ['Un bug', 'Une boucle', 'Un boulon'], 'Chercher et corriger les bugs, c’est le vrai métier des programmeurs.'],
+      ['programme', 'À quoi sert une boucle ?', ['À répéter des ordres', 'À arrêter le robot', 'À décorer le programme'], 'Avec elle, quatre ordres suffisaient pour tout l’escalier.'],
+      ['curiosity', 'Pourquoi ne pilote-t-on pas Curiosity comme une voiture ?', ['Les messages mettent plusieurs minutes', 'Il roule trop vite', 'Il n’a pas de roues'], 'On lui envoie une liste d’ordres pour la journée.'],
+      ['rapport', 'Une roue de 16 dents entraîne une roue de 8 dents. Quand la grande fait 1 tour, la petite en fait…', ['2', '1', '8'], '16 dents poussées, c’est deux fois 8.'],
     ],
   };
   if (typeof module !== 'undefined') module.exports = { LV, DUR, run, solve, PRO, exec, best, mission }; else Mondes.add('invention', mission);

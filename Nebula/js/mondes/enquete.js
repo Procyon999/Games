@@ -109,21 +109,34 @@
   }
 
   const mission = {
-    title: 'La comète en sucre', format: 'Observer et déduire',
+    title: 'La comète en sucre', chaine: 'L’enquête de la comète', format: 'Observer et déduire', pitch: 'Cherche des indices invisibles, trouve le coupable, et casse son code secret.',
     steps: [
       { t: 'dit', l: [['oups', 'Catastrophe ! J’avais préparé une comète en sucre pour fêter ton arrivée. Quelqu’un l’a croquée.'], ['pense', 'Il y a neuf habitants ici, et aucun n’a l’air coupable. Mais on laisse <b>toujours</b> une trace.'], ['', 'Prends ma lampe spéciale, détective.']] },
-      { t: 'jeu', f: lampe, name: 'La lampe spéciale', gain: 0 },
-      { t: 'fait', photo: 'koala', alt: 'Un koala accroché à un tronc', title: 'Le koala pourrait tromper la police', text: 'Ses empreintes de doigts ressemblent tellement aux nôtres que, même au microscope, on peut <b>les confondre</b> !', plus: 'Les petites lignes de tes doigts t’aident à sentir et à tenir les choses. Tu les avais déjà avant de naître, et personne n’a exactement les mêmes.' },
+      { t: 'concept', id: 'trace', draw: 'trace', title: 'On laisse toujours une trace', text: 'Un cheveu, une empreinte, un peu de poussière : en passant quelque part, on laisse <b>toujours</b> un petit quelque chose. Certaines traces sont invisibles. La police scientifique les fait briller avec des poudres et des lampes spéciales.' },
+      { t: 'jeu', f: lampe, name: 'La lampe spéciale' },
+      { t: 'fait', id: 'koala', photo: 'koala', alt: 'Un koala accroché à un tronc', title: 'Le koala pourrait tromper la police', text: 'Ses empreintes de doigts ressemblent tellement aux nôtres que, même au microscope, on peut <b>les confondre</b> !', plus: 'Les petites lignes de tes doigts t’aident à sentir et à tenir les choses. Tu les avais déjà avant de naître, et personne n’a exactement les mêmes.' },
+      { t: 'concept', id: 'elimine', draw: 'elimine', title: 'Trouver en éliminant', text: 'Un indice dit rarement <b>qui</b> est le coupable. Mais il dit très bien qui <b>ne l’est pas</b> ! Prends les indices un par un, et écarte ceux qui ne vont pas. À la fin, il ne reste qu’une seule personne.' },
       { t: 'jeu', f: suspects, name: 'Neuf suspects' },
       { t: 'dit', l: [['oh', 'Le coupable a avoué, mais il a caché la comète. Et il nous laisse un <b>message secret</b>.'], ['', 'C’est un code vieux de 2 000 ans. Jules César s’en servait : il décalait toutes les lettres de l’alphabet.']] },
-      { t: 'jeu', f: code, name: 'Le code de César', gain: 1 },
+      { t: 'concept', id: 'cesar', draw: 'cesar', title: 'Un alphabet qui glisse', text: 'Dans le code de César, on décale toutes les lettres du <b>même nombre</b>. Avec un décalage de 3, A devient D, B devient E… Pour lire le message, il suffit de décaler dans l’autre sens.' },
+      { t: 'jeu', f: code, name: 'Le code de César' },
+      { t: 'fait', id: 'chiffre', draw: 'chiffre', title: 'Tes messages sont des secrets', text: 'Quand on envoie un message avec un téléphone, il est souvent <b>codé</b> pendant le voyage. Si quelqu’un l’attrape en route, il ne voit que du charabia !', plus: 'Le code de César est facile à casser : il n’y a que 25 décalages à essayer. Les codes d’aujourd’hui utilisent des nombres gigantesques. Même un ordinateur très puissant mettrait plus longtemps que l’âge de l’Univers pour tout essayer !' },
     ],
-    bonus: { f: qui, name: 'Qui ment ?', text: 'Trois interrogatoires, et des menteurs dans le lot.' },
+    bonus: { f: qui, name: 'Qui ment ?', text: 'Trois interrogatoires, et des menteurs dans le lot.', concept: { id: 'hypothese', draw: 'hypothese', title: 'Et si c’était lui ?', text: 'Pour savoir si une idée est juste, fais <b>comme si</b> elle l’était, et regarde ce que ça donne. Si tu arrives à quelque chose d’impossible, l’idée est fausse : tu peux la jeter ! Une idée à tester s’appelle une <b>hypothèse</b>.' } },
     real: { title: 'Ta propre roue secrète', text: 'Découpe deux ronds en carton, un grand et un petit. Écris l’alphabet autour de chacun, et fixe-les au milieu avec une attache parisienne. Choisis un décalage, et envoie un message codé à quelqu’un de la maison !', answer: 'N’oublie pas de donner le décalage à ton complice, mais en secret. Sans lui, il faudrait essayer les 25 possibilités.' },
     asks: [
       ['Deux jumeaux ont-ils les mêmes empreintes ?', 'Non ! Même de vrais jumeaux ont des empreintes différentes. Elles se forment avant la naissance, et de petits détails, comme la position du bébé, les changent.'],
       ['Comment un chien suit-il une piste ?', 'Chaque personne perd sans arrêt de minuscules bouts de peau qui ont une odeur. Le nez du chien a des dizaines de fois plus de capteurs que le nôtre : il peut suivre ce chemin invisible.'],
       ['Une machine peut-elle repérer les mensonges ?', 'Pas vraiment. Le « détecteur de mensonges » mesure le cœur et la transpiration. Mais on peut être stressé en disant la vérité, ou très calme en mentant. Il se trompe souvent.'],
+    ],
+    quiz: [
+      ['trace', 'Pourquoi la police scientifique utilise-t-elle des lampes spéciales ?', ['Pour voir des traces invisibles', 'Pour faire peur aux voleurs', 'Pour lire la nuit'], 'Comme la lampe de Boulon !'],
+      ['koala', 'Quel animal a des empreintes qui ressemblent aux nôtres ?', ['Le koala', 'Le serpent', 'La poule'], 'Même au microscope, on peut les confondre.'],
+      ['koala', 'Deux personnes peuvent-elles avoir exactement les mêmes empreintes ?', ['Non, jamais', 'Oui, toutes les sœurs', 'Oui, une personne sur deux'], 'Les tiennes se sont formées avant ta naissance.'],
+      ['elimine', 'Un indice dit que le voleur a 3 pieds. Que fais-tu ?', ['J’écarte ceux qui n’ont pas 3 pieds', 'J’accuse au hasard', 'J’attends demain'], 'On élimine, jusqu’à ce qu’il ne reste qu’un suspect.'],
+      ['cesar', 'Avec un décalage de 3, que devient la lettre A ?', ['D', 'C', 'Z'], 'A, puis B, C, D : trois pas en avant.'],
+      ['chiffre', 'Pourquoi le code de César est-il facile à casser ?', ['Il n’y a que 25 décalages à essayer', 'Il est écrit trop gros', 'César a donné la solution'], 'Tu pouvais tous les essayer en tournant la roue.'],
+      ['hypothese', 'Qu’est-ce qu’une hypothèse ?', ['Une idée à tester', 'Une preuve', 'Un mensonge'], 'On fait comme si elle était vraie, et on vérifie.'],
     ],
   };
   if (typeof module !== 'undefined') module.exports = { affaire, menteurs, worlds, dec, ENIG, mission }; else Mondes.add('enquete', mission);

@@ -29,6 +29,7 @@
     tap(px, py) {
       const a = aim(px, py); if (!a) return; if (tool.mode === 'gomme') { if (!a.b) return; keep(); list = list.filter(b => b !== a.b); Sound.fx('unbrick'); return refresh(); }
       if (tool.mode === 'peint') { if (!a.b || !P[a.b[0]].main || a.b[5] === tool.c) return; keep(); a.b[5] = tool.c; Sound.fx('tap'); return refresh(); }
+      if (!Station.reste(tool.id)) return Station.vide(tool.id);
       if (list.length >= LIMIT) return Station.say('La station est pleine ! Enlève quelques pièces.');
       const [w, d] = foot(tool.id, tool.r), [x, y, z] = a.at; // glisse la pièce pour qu'elle couvre la case visée sans rien traverser
       const tries = []; for (let i = 0; i < w; i++) for (let j = 0; j < d; j++) tries.push([x - i, z - j]); const spot = tries.find(q => free(tool.id, q[0], y, q[1], tool.r));
@@ -37,7 +38,8 @@
     },
   };
   const Station = window.Station = {
-    ok: true, LIMIT, view, tool, onChange() { }, say() { }, photo: false,
+    ok: true, LIMIT, view, tool, onChange() { }, say() { }, reste: () => 1, vide() { }, // reste(id) : combien il en reste à poser
+    photo: false,
     load(l) { list = l; past = []; index(); built.set(list); }, undo() { if (!past.length) return false; list = JSON.parse(past.pop()); Sound.fx('unbrick'); refresh(); return true; },
     clear() { keep(); list = []; refresh(); },
     shot(f) { Station.photo = true; view.update(0, performance.now() / 1000); camera.updateMatrixWorld(); Gl.r.render(scene, camera); Gl.r.domElement.toBlob(b => f(b), 'image/png'); Station.photo = false; },
