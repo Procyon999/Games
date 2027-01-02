@@ -106,7 +106,7 @@
       { t: 'jeu', f: sonde, name: 'La fronde spatiale' },
     ],
     bonus: { f: sonde, opts: { hard: true }, name: 'Par l’autre côté', text: 'Deux trajets tordus, avec des murs d’astéroïdes.', concept: { id: 'vitesse', draw: 'vitesse', title: 'Rapide ou lente ?', text: 'Une sonde <b>rapide</b> file presque tout droit : la planète n’a pas le temps de la dévier. Une sonde <b>lente</b> tourne beaucoup plus. Pour réussir un grand virage, il faut donc choisir la direction <b>et</b> la vitesse.' } },
-    real: { title: 'La Lune et le petit pois', text: 'Imagine que la Terre est un petit pois. La Lune est alors une tête d’épingle. À quelle distance faut-il la poser ? Fais ton pari avec un vrai petit pois… puis mesure.', answer: 'À 21 cm ! Presque tout le monde la pose beaucoup trop près. Il y a la place d’aligner 30 Terres entre les deux.' },
+    real: { title: 'La Lune et le petit pois', draw: 'vraiPois', text: 'Imagine que la Terre est un petit pois. La Lune est alors une tête d’épingle. À quelle distance faut-il la poser ? Fais ton pari avec un vrai petit pois… puis mesure.', answer: 'À 21 cm ! Presque tout le monde la pose beaucoup trop près. Il y a la place d’aligner 30 Terres entre les deux.' },
     asks: [
       ['Et si la Lune s’arrêtait d’avancer ?', 'Elle tomberait tout droit vers la Terre. Il lui faudrait presque 5 jours pour arriver. Heureusement, rien dans l’espace ne la freine : elle tourne depuis plus de 4 milliards d’années.'],
       ['Pourquoi on ne sent pas la Terre bouger ?', 'La Terre file autour du Soleil à environ 107 000 km/h ! Mais elle ne freine pas et n’accélère pas d’un coup, et tout bouge avec nous. C’est comme dans un train très doux : si tu fermes les yeux, tu te crois à l’arrêt.'],

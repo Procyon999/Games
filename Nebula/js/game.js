@@ -183,7 +183,8 @@
   const finie = (w, i) => !!save.done[w.id + '.' + i], maQuestion = `<button class="question moi" data-a="mine">${ico('bulb')}<span>J’ai une autre question !</span></button>`;
   const toutesQ = w => Mondes.all[w.id].flatMap((m, j) => m.asks.map(a => [a[0], a[1], j]));
   const listeQ = (w, mi) => toutesQ(w).map((a, i) => a[2] !== mi ? '' : `<button class="question${save.asked.includes(w.id + '.' + i) ? ' vu' : ''}" data-a="ask" data-v="${i}">${ico('ask')}<span>${a[0]}</span></button>`).join('');
-  const blocReal = (w, i, sur) => { const r = Mondes.all[w.id][i].real; return `<section class="vrai">${sur ? `<h2>${sur}</h2><b>${r.title}</b>` : `<h2>${r.title}</h2>`}<p>${r.text}</p>${save.real[w.id + '.' + i] ? `<p class="plus">${r.answer}</p>` : btn('real', 'J’ai essayé, ou je veux savoir', '', i)}</section>`; };
+  const schema = r => `<div class="schema" aria-hidden="true">${Dessins[r.draw]}</div>`;
+  const blocReal = (w, i, sur) => { const r = Mondes.all[w.id][i].real; return `<section class="vrai">${sur ? `<h2>${sur}</h2><b>${r.title}</b>` : `<h2>${r.title}</h2>`}${schema(r)}<p>${r.text}</p>${save.real[w.id + '.' + i] ? `<p class="plus">${r.answer}</p>` : btn('real', 'J’ai essayé, ou je veux savoir', '', i)}</section>`; };
   // actions communes aux écrans et à la fiche d'une mission
   const plusLoin = w => ({
     ask: (i, b) => { const k = w.id + '.' + i, a = toutesQ(w)[i]; if (!save.asked.includes(k)) { save.asked.push(k); store(); } open(`<h2>${a[0]}</h2><p>${a[1]}</p>${btn('close', 'D’accord !', 'main')}`); b.classList.add('vu'); },
@@ -213,7 +214,7 @@
     Gl.use(Carte.view); const l = W.map(w => [w, fiches(w.id)]).map(([w, f]) => [w, f.filter(x => aFiche(x.k))]);
     show('page', `<header class="tete">${rond('map', 'back', 'Retour')}<h1>Mon carnet</h1><span class="vide-b"></span></header><div class="defile">${l.some(x => x[1].length) ? l.filter(x => x[1].length).map(([w, f]) => `<section><h2>${w.name} <small>${pl(f.length, 'fiche')}</small></h2><div class="cartes">${f.map(x => carteFiche(w, x)).join('')}</div></section>`).join('') : '<section><h2>Mes fiches</h2><p>Chaque mission t’apporte des fiches. Tu les retrouveras toutes ici, et dans le classeur de chaque planète.</p></section>'}
       <section><h2>Mes questions</h2>${save.notes.length ? `<ul class="notes">${save.notes.map(n => `<li style="--c:${Data.world(n.w).c}">${esc(n.t)}</li>`).join('')}</ul>` : '<p>Une question te trotte dans la tête ? Écris-la dans les « Questions curieuses » d’une planète.</p>'}</section>
-      <section><h2>À essayer en vrai</h2>${W.flatMap(w => Mondes.all[w.id].filter((m, i) => finie(w, i)).map(m => `<details style="--c:${w.c}"><summary>${m.real.title}</summary><p>${m.real.text}</p></details>`)).join('') || '<p>Chaque mission terminée débloque une expérience à faire à la maison.</p>'}</section></div>`, { fiche: lire });
+      <section><h2>À essayer en vrai</h2>${W.flatMap(w => Mondes.all[w.id].filter((m, i) => finie(w, i)).map(m => `<details style="--c:${w.c}"><summary>${m.real.title}</summary>${schema(m.real)}<p>${m.real.text}</p></details>`)).join('') || '<p>Chaque mission terminée débloque une expérience à faire à la maison.</p>'}</section></div>`, { fiche: lire });
   }
 
   /* ---------- Réglages et parents ---------- */

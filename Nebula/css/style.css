@@ -123,3 +123,4 @@ input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; hei
 @media (max-width: 480px) { th small { display: none; } table { font-size: 12.500px; } td { padding: 6px 2px; } th { padding: 6px 4px; } }
 @media (max-height: 640px) { .parle { min-height: 64px; font-size: 15px; } .parle .qui { width: 44px; } .fiche .gains { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pop, .eclats i, .bulle .suite { animation: none; } }
+.schema { margin: 8px auto; max-width: 440px; border-radius: 12px; overflow: hidden; } .schema svg { display: block; width: 100%; height: auto; }

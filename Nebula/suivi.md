@@ -8,7 +8,7 @@ Jeu d'exploration et de curiosité pour smartphone, pensé pour des enfants qui 
 Jeu web installable (PWA) en HTML, CSS et JavaScript simples, comme Flacons et Murder : ni compilation, ni serveur, ni coût. La 3D utilise three.js, copié dans le dossier.
 
 - **Adresse :** https://procyon999.github.io/Games/Nebula/ (respecter les majuscules)
-- **État :** version 3 en ligne (six planètes, 24 missions). Fiche de fin de mission et nouvelles récompenses en ligne (janvier 2027).
+- **État :** version 3 en ligne (six planètes, 24 missions). Fiche de fin de mission et nouvelles récompenses en ligne (janvier 2027). Schémas des expériences en ligne.
 
 ## Décisions prises
 
@@ -70,6 +70,7 @@ Chaque mission terminée débloque aussi ses trois questions curieuses et son ex
 |---|---|
 | `js/mondes/*.js` | Les missions (voir le tableau). Pour `langue`, `nombre` et `temps` : les jeux dans `langue.js`, les textes des quatre missions dans `langue2.js`. Pour les autres : jeux puis textes dans le même fichier |
 | `js/dessins.js`, `js/dessins2.js` | Dessins des fiches |
+| `js/dessins3.js` | Schémas des expériences « À essayer en vrai » (champ `draw` de `real`) : comment faire, jamais la réponse |
 | `css/style.css`, `css/jeux.css` | Aspect général, puis nouveaux jeux de la version 3 |
 | `js/data.js` | Liste des mondes, introduction, crédits des photos |
 | `js/pieces.js` | Pièces de construction, couleurs, mouvements |
