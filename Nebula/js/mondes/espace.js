@@ -95,7 +95,7 @@
   }
 
   const mission = {
-    title: 'La Lune qui tombe', format: 'Viser et observer', pitch: 'Tire au canon jusqu’à l’orbite, puis pilote une sonde entre les planètes.',
+    title: 'La Lune qui tombe', teinte: ['#4aa3e0', '#12365c'], format: 'Viser et observer', pitch: 'Tire au canon jusqu’à l’orbite, puis pilote une sonde entre les planètes.',
     steps: [
       { t: 'dit', l: [['pense', 'Capitaine, j’ai une question qui me fait griller un fusible.'], ['oh', 'La Lune est énorme. Elle est lourde. Et <b>rien</b> ne la tient. Pourquoi elle ne nous tombe pas dessus ?'], ['joie', 'Pour comprendre, on va tirer des boules de canon. Très, très fort.']] },
       { t: 'concept', id: 'gravite', draw: 'gravite', title: 'La gravité attire tout', text: 'Lâche une balle : elle tombe. La Terre attire tout vers son centre, c’est la <b>gravité</b>. Si tu lances la balle sur le côté, elle fait deux choses en même temps : elle <b>avance</b> et elle <b>tombe</b>.' },
@@ -121,5 +121,5 @@
       ['vitesse', 'Deux sondes passent au même endroit. Laquelle tourne le plus ?', ['La plus lente', 'La plus rapide', 'Les deux pareil'], 'La planète a plus de temps pour l’attirer.'],
     ],
   };
-  if (typeof module !== 'undefined') module.exports = { shot, fly, solve, LV, HARD, mission }; else Mondes.add('espace', mission);
+  if (typeof module !== 'undefined') module.exports = { shot, fly, solve, LV, HARD, mission }; else Mondes.add('techno', mission);
 })();

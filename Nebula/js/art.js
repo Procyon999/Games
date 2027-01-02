@@ -57,6 +57,15 @@
   // la Lune vue depuis la Terre. e : angle avec le Soleil, de 0 (nouvelle lune) à 180 (pleine lune) puis 360
   function phase(r, e, c) { e = ((e % 360) + 360) % 360; const w = e > 180, a = (w ? 360 - e : e) * Math.PI / 180, q = Math.cos(a) * r; return `<circle r="${r}" fill="#2a3a52"/><path transform="scale(${w ? -1 : 1} 1)" d="M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${Math.abs(q).toFixed(2)} ${r} 0 0 ${q > 0 ? 0 : 1} 0 ${-r}z" fill="${c || '#fff3d0'}"/>`; }
 
-  const Art = { ico, boulon, toile, boucle, glisser, phase };
+  // enchaîne les niveaux d'un jeu : charge(niveau, numéro), puis gagne(phrase) passe au suivant
+  function niveaux(api, set, charge, ms) {
+    let k = 0, tm = 0, fini = false;
+    const o = { get k() { return k; }, get fini() { return fini; }, go(i) { k = i; fini = false; api.part(i, set.length); charge(set[i], i); }, stop() { clearTimeout(tm); },
+      gagne(t, d) { if (fini) return; fini = true; Sound.fx('good'); if (t) api.say(t, 'joie'); tm = setTimeout(() => k + 1 < set.length ? o.go(k + 1) : api.win(), d || ms || 2600); } };
+    return o;
+  }
+  const R = n => Math.floor(Math.random() * n), mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = R(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  const Art = { ico, boulon, toile, boucle, glisser, phase, niveaux, R, mix };
   if (typeof module !== 'undefined') module.exports = Art; else window.Art = Art;
 })();

@@ -83,7 +83,7 @@
   }
 
   const mission = {
-    title: 'Mission globule rouge', format: 'Arcade et rythme', pitch: 'Fais battre un cœur, puis voyage dans le sang, en taille mini.',
+    title: 'Mission globule rouge', teinte: ['#a679dd', '#40265f'], format: 'Arcade et rythme', pitch: 'Fais battre un cœur, puis voyage dans le sang, en taille mini.',
     steps: [
       { t: 'dit', l: [['', 'Pose ta main sur ta poitrine, un peu à gauche du milieu. Tu le sens ? Boum, boum.'], ['pense', 'Il ne s’arrête jamais. Mais pourquoi va-t-il plus vite quand tu cours ?'], ['joie', 'Prends sa place ! Je m’occupe de courir.']] },
       { t: 'concept', id: 'pompe', draw: 'pompe', title: 'Ton cœur est une pompe', text: 'Ton cœur est un <b>muscle creux</b>, gros comme ton poing. Chaque fois qu’il se serre, il pousse le sang dans tout ton corps. Le sang apporte aux muscles de l’oxygène et du sucre : c’est leur <b>énergie</b>.' },
@@ -111,5 +111,5 @@
       ['defense', 'Qui attrape les microbes dans ton corps ?', ['Les globules blancs', 'Les globules rouges', 'Les os'], 'Ce sont tes gardes du corps.'],
     ],
   };
-  Mondes.add('corps', mission);
+  Mondes.add('bio', mission);
 })();

@@ -89,7 +89,7 @@
   }
 
   const mission = {
-    title: 'Les machines obéissantes', format: 'Construire et programmer', pitch: 'Répare une boîte à musique, puis écris les ordres d’un robot.',
+    title: 'Les machines obéissantes', teinte: ['#efb335', '#5b3d17'], format: 'Construire et programmer', pitch: 'Répare une boîte à musique, puis écris les ordres d’un robot.',
     steps: [
       { t: 'dit', l: [['joie', 'Mon atelier ! C’est ici que je répare ma jambe gauche. Et parfois la droite.'], ['', 'Cette boîte à musique ne joue plus. Il lui manque des <b>roues dentées</b>.'], ['pense', 'Une roue dentée, c’est simple. Mais plusieurs ensemble, ça devient malin.']] },
       { t: 'concept', id: 'roues', draw: 'roues', title: 'Des dents qui se poussent', text: 'Quand une roue dentée tourne, ses dents poussent celles de sa voisine. Deux roues qui se touchent tournent toujours en <b>sens contraire</b>. Pour aller plus loin, on ajoute des roues au milieu, comme une chaîne.' },
@@ -117,5 +117,5 @@
       ['rapport', 'Une roue de 16 dents entraîne une roue de 8 dents. Quand la grande fait 1 tour, la petite en fait…', ['2', '1', '8'], '16 dents poussées, c’est deux fois 8.'],
     ],
   };
-  if (typeof module !== 'undefined') module.exports = { LV, DUR, run, solve, PRO, exec, best, mission }; else Mondes.add('invention', mission);
+  if (typeof module !== 'undefined') module.exports = { LV, DUR, run, solve, PRO, exec, best, mission }; else Mondes.add('techno', mission);
 })();

@@ -68,7 +68,7 @@
   }
 
   const mission = {
-    title: 'Les graines voyageuses', format: 'Guider et associer', pitch: 'Une plante n’a pas de jambes. Alors comment ses enfants partent-ils si loin ?',
+    title: 'Les graines voyageuses', teinte: ['#62b866', '#1b4a38'], format: 'Guider et associer', pitch: 'Une plante n’a pas de jambes. Alors comment ses enfants partent-ils si loin ?',
     steps: [
       { t: 'dit', l: [['pense', 'J’ai planté une seule fleur dans mon jardin. Elle est jolie, mais elle ne fait <b>jamais de graines</b>.'], ['oh', 'Une abeille m’a dit : « Évidemment, elle est toute seule ! » Puis elle est repartie, toute poudrée.'], ['joie', 'Mets-toi à sa place. Je veux savoir ce qu’elle transporte !']] },
       { t: 'concept', id: 'pollen', draw: 'pollen', title: 'Une poudre très précieuse', text: 'Pour faire une graine, beaucoup de fleurs ont besoin du <b>pollen</b> d’une autre fleur de la même espèce. L’abeille vient boire le nectar sucré. Le pollen se colle à ses poils, et elle le dépose sur la fleur suivante.' },
@@ -97,5 +97,5 @@
       ['especes', 'À quoi servent les couleurs et le parfum d’une fleur ?', ['À inviter des animaux', 'À se protéger du froid', 'À boire la pluie'], 'Les visiteurs repartent avec du pollen.'],
     ],
   };
-  if (typeof module !== 'undefined') module.exports = { JARDINS, TOILES, GR, LIEUX, mission }; else Mondes.add('plantes', mission);
+  if (typeof module !== 'undefined') module.exports = { JARDINS, TOILES, GR, LIEUX, mission }; else Mondes.add('bio', mission);
 })();

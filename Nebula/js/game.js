@@ -6,18 +6,25 @@
   /* ---------- Sauvegarde ---------- obs : ce que le coin des parents raconte */
   /* owned : pièces possédées (posées ou non). won : récompenses déjà données. fiches : 'monde.fiche'. good : questions du quiz réussies.
      at, done, bonus : 'monde.mission'. */
-  const fresh = () => ({ v: 2, intro: false, owned: { boulon: 1, b4: 1, b2: 1, rond: 1 }, station: Pieces.START.map(b => b.slice()), at: {}, done: {}, bonus: {}, won: [], fiches: [], good: [], asked: [], real: {}, notes: [], obs: {}, last: 0, opt: { music: true, sound: true } });
+  const fresh = () => ({ v: 3, intro: false, owned: { boulon: 1, b4: 1, b2: 1, rond: 1 }, station: Pieces.START.map(b => b.slice()), at: {}, done: {}, bonus: {}, won: [], fiches: [], good: [], asked: [], real: {}, notes: [], obs: {}, last: 0, opt: { music: true, sound: true } });
   // parties commencées avec la première version : on garde la station, les pièces gagnées et les découvertes
   function migre(s) {
     const n = {}, old = s.at || {}, done = s.done || {}, bonus = s.bonus || {}, real = s.real || {}; (s.station || []).forEach(b => { n[b[0]] = (n[b[0]] || 0) + 1; }); (s.pieces || []).forEach(p => { n[p] = Math.max(1, n[p] || 0); }); if (!s.station) { delete s.station; Object.assign(n, fresh().owned); }
     const F = { 'espace.2': 'lune', 'plantes.2': 'saule', 'plantes.5': 'dionee', 'corps.2': 'coeurs', 'corps.5': 'sang', 'enquete.2': 'koala', 'invention.2': 'anticythere', 'invention.5': 'curiosity' }; s.fiches = (s.facts || []).filter(f => F[f]).map(f => f.split('.')[0] + '.' + F[f]); s.won = []; s.at = {}; s.done = {}; s.bonus = {}; s.real = {};
-    W.forEach(({ id }) => { const m = Mondes.all[id][0], k = id + '.0'; if (done[id]) { s.done[k] = done[id]; s.won.push(k); m.steps.forEach(q => { if (q.id) s.fiches.push(id + '.' + q.id); }); } if (bonus[id]) { s.bonus[k] = true; s.won.push(k + 'd'); s.fiches.push(id + '.' + m.bonus.concept.id); } if (real[id]) s.real[k] = true; if (old[id]) { let c = 0; const i = m.steps.findIndex(q => q.t !== 'concept' && q.id !== 'chiffre' && c++ === old[id]); if (i > 0) s.at[k] = i; } });
+    ['espace', 'plantes', 'corps', 'enquete', 'invention'].forEach(id => { const [w, i] = Data.ANCIEN[id] || [id, 0], m = Mondes.all[w][i], k = id + '.0'; if (done[id]) { s.done[k] = done[id]; s.won.push(k); m.steps.forEach(q => { if (q.id) s.fiches.push(id + '.' + q.id); }); } if (bonus[id]) { s.bonus[k] = true; s.won.push(k + 'd'); s.fiches.push(id + '.' + m.bonus.concept.id); } if (real[id]) s.real[k] = true; if (old[id]) { let c = 0; const i = m.steps.findIndex(q => q.t !== 'concept' && q.id !== 'chiffre' && c++ === old[id]); if (i > 0) s.at[k] = i; } });
     s.fiches = [...new Set(s.fiches)]; s.owned = n; s.v = 2; delete s.pieces; delete s.facts; return s;
   }
   // ouvert par test.html : un seul jeu, et rien n'est enregistré
   const ESSAI = /^#essai=(\w+)\.(\d+)\.(\d+|d)$/.exec(location.hash);
+  // version 2 : les cinq mondes ont été regroupés
+  function migre3(s) {
+    const A = Data.ANCIEN, cles = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [Data.cle(k), v])), obs = {};
+    ['at', 'done', 'bonus', 'real'].forEach(k => { s[k] = cles(s[k]); }); ['won', 'good'].forEach(k => { s[k] = (s[k] || []).map(Data.cle); });
+    s.fiches = (s.fiches || []).map(f => { const [w, id] = f.split('.'); return (A[w] ? A[w][0] : w) + '.' + id; }); s.asked = (s.asked || []).map(q => { const [w, i] = q.split('.'); return A[w] ? `${A[w][0]}.${+i + A[w][1] * 3}` : q; });
+    (s.notes || []).forEach(n => { if (A[n.w]) n.w = A[n.w][0]; }); Object.entries(s.obs || {}).forEach(([w, o]) => { const q = obs[A[w] ? A[w][0] : w] = obs[A[w] ? A[w][0] : w] || {}; for (const k in o) q[k] = (q[k] || 0) + o[k]; }); s.obs = obs; s.last = 0; s.v = 3; return s;
+  }
   let save = fresh(), resetting = !!ESSAI;
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = Object.assign(fresh(), s.v === 2 ? s : migre(s), { opt: Object.assign(fresh().opt, s.opt) }); } catch (e) { /* première partie */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = Object.assign(fresh(), s.v === 3 ? s : migre3(s.v === 2 ? s : migre(s)), { opt: Object.assign(fresh().opt, s.opt) }); } catch (e) { /* première partie */ }
   const store = () => { if (resetting) return; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* stockage refusé */ } };
   const obs = (id, k, n) => { const o = save.obs[id] = save.obs[id] || { open: 0, hints: 0, skips: 0, sec: 0, bonus: 0 }; if (k) { o[k] = (o[k] || 0) + (n === undefined ? 1 : n); store(); } return o; };
   Sound.init(save.opt);
@@ -29,7 +36,7 @@
 
   /* ---------- Outils ---------- */
   // espaces insécables avant ? ! : ; » et dans les grands nombres, sans toucher aux balises
-  const typo = h => h.split(/(<[^>]*>)/).map(s => s[0] === '<' ? s : s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3})/g, '$1\u00a0').replace(/[a-zà-ÿœ]+(-[a-zà-ÿœ]+)+/gi, '<span class="uni">$&</span>')).join('');
+  const typo = h => h.split(/(<svg[\s\S]*?<\/svg>|<[^>]*>)/).map(s => s[0] === '<' ? s : s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3})/g, '$1\u00a0').replace(/[a-zà-ÿœ]+(-[a-zà-ÿœ]+)+/gi, '<span class="uni">$&</span>')).join('');
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const btn = (a, txt, cls, v) => `<button class="btn ${cls || ''}" data-a="${a}"${v !== undefined ? ` data-v="${v}"` : ''}>${txt}</button>`, rond = (a, ic, lab, cls) => `<button class="rond-b ${cls || ''}" data-a="${a}" aria-label="${lab}">${ico(ic)}</button>`;
   let shut = null; function open(html, cls, onClose) { modal.className = cls || ''; modal.innerHTML = `<div class="feuille" role="dialog" aria-modal="true">${typo(html)}</div>`; modal.hidden = false; shut = onClose === undefined ? close : onClose; } function close() { modal.hidden = true; modal.innerHTML = ''; shut = null; }
@@ -44,7 +51,7 @@
   /* ---------- Titre et introduction ---------- */
   function title() {
     Gl.use(Carte.view); Carte.sync(save.station); Carte.far(); Sound.mood('carte');
-    show('titre', `<h1><small>Opération</small>Nébula</h1><p>Cinq mondes, des mystères,<br>et une station à reconstruire.</p>${btn('go', save.intro ? 'Continuer' : 'Commencer', 'main')}`, { go: () => { Sound.start(); if (save.intro) map(); else talk(Data.INTRO, () => { save.intro = true; store(); map(true); }); } });
+    show('titre', `<h1><small>Opération</small>Nébula</h1><p>Six planètes, des mystères,<br>et une station à reconstruire.</p>${btn('go', save.intro ? 'Continuer' : 'Commencer', 'main')}`, { go: () => { Sound.start(); if (save.intro) map(); else talk(Data.INTRO, () => { save.intro = true; store(); map(true); }); } });
   }
   // dialogue : un appui n'importe où fait avancer
   function talk(lines, next, head) {
@@ -57,7 +64,7 @@
     stopGame(); Gl.use(Carte.view); Carte.sync(save.station); Carte.set(save.last); Carte.orbit(); Sound.mood('carte');
     show('carte', `<header>${rond('carnet', 'book', 'Mon carnet')}<span></span>${rond('reglages', 'gear', 'Réglages')}</header><button class="vers" data-a="station">${ico('brick')}<b>Ma station</b>${jeton(total())}</button>
       <section class="monde"><div class="nav"><button class="rond-b" data-a="prev" aria-label="Monde précédent">${ico('back')}</button><div class="pts"></div><button class="rond-b" data-a="suiv" aria-label="Monde suivant">${ico('next')}</button></div><div class="fiche"></div></section>`, { prev: () => Carte.go(Carte.index - 1), suiv: () => Carte.go(Carte.index + 1), land: () => land(Carte.index) });
-    const card = () => { const i = Carte.index, w = W[i], ms = Mondes.all[w.id], faites = ms.filter((m, j) => save.done[w.id + '.' + j]).length, q = pretes(w.id).length, vu = obs(w.id).open; save.last = i; store(); const f = $('.fiche'); if (!f) return; f.style.setProperty('--c', w.c); f.innerHTML = `<h2>${w.name}</h2><p>${typo(w.hook)}</p><div class="gains">${w.gains.map(g => `<span class="${unlocked(g) ? 'on' : ''}"><img src="${Pieces.thumb(g, 4)}" alt="${unlocked(g) ? Pieces.P[g].name : 'Pièce à gagner'}"></span>`).join('')}<small>${faites} mission${faites > 1 ? 's' : ''} sur ${ms.length}${q ? `<br><b>${q} question${q > 1 ? 's' : ''} prête${q > 1 ? 's' : ''}</b>` : ''}</small></div>${btn('land', vu ? 'Y retourner' : 'Atterrir', 'main')}`; $('.pts').innerHTML = W.map((q, j) => `<i class="${j === i ? 'on' : ''}${Mondes.all[q.id].every((m, n) => save.done[q.id + '.' + n]) ? ' ok' : ''}" style="--c:${q.c}"></i>`).join(''); };
+    const card = () => { const i = Carte.index, w = W[i], ms = Mondes.all[w.id], faites = ms.filter((m, j) => save.done[w.id + '.' + j]).length, q = pretes(w.id).length, vu = obs(w.id).open; save.last = i; store(); const f = $('.fiche'); if (!f) return; f.style.setProperty('--c', w.c); f.innerHTML = `<h2>${w.name}</h2><p class="genre">${w.genre}</p><p>${typo(w.hook)}</p><div class="gains"><div>${w.gains.map(g => `<span class="${unlocked(g) ? 'on' : ''}"><img src="${Pieces.thumb(g, 4)}" alt="${unlocked(g) ? Pieces.P[g].name : 'Pièce à gagner'}"></span>`).join('')}</div><small>${faites} mission${faites > 1 ? 's' : ''} sur ${ms.length}${q ? `<br><b>${q} question${q > 1 ? 's' : ''} prête${q > 1 ? 's' : ''}</b>` : ''}</small></div>${btn('land', vu ? 'Y retourner' : 'Atterrir', 'main')}`; $('.pts').innerHTML = W.map((q, j) => `<i class="${j === i ? 'on' : ''}${Mondes.all[q.id].every((m, n) => save.done[q.id + '.' + n]) ? ' ok' : ''}" style="--c:${q.c}"></i>`).join(''); };
     Carte.onChange(card); Carte.onWorld = i => { if (screen === 'carte') land(i); }; Carte.onStation = () => { if (screen === 'carte') station(); }; card();
     if (first) say('Glisse ton doigt pour faire tourner les mondes. Tu peux commencer par <b>n’importe lequel</b>.');
   }
@@ -73,10 +80,11 @@
   // barre du haut : chaque étape terminée pose une brique
   const head = (n, hint) => `<header class="tete">${rond('quit', 'close', 'Pause')}<div class="mur" aria-label="Étape ${n + 1}">${cur.m.steps.map((s, i) => `<i class="${i < n ? 'on' : i === n ? 'ici' : ''}"></i>`).join('')}</div>${hint ? rond('hint', 'bulb', 'Un indice', 'aide') : '<span class="vide-b"></span>'}</header>`;
   function pause() { open(`<h2>On fait une pause ?</h2><p>Ta place dans la mission est gardée. Tu peux revenir quand tu veux.</p>${btn('close', 'Je continue', 'main')}${game ? btn('skip', 'Passer ce jeu') : ''}${btn('base', 'Retour à la planète')}${btn('map', 'Changer de monde')}${btn('station', 'Construire ma station')}`, 'menu'); acts.base = () => { close(); stopGame(); hub(cur.w); }; acts.skip = () => { close(); obs(cur.w.id, 'skips'); const f = cur.skip; stopGame(); f(); }; }
-  const vars = w => { app.style.setProperty('--c', w.c); app.style.setProperty('--d', w.d); };
+  // une mission peut garder sa propre couleur (teinte)
+  const vars = (w, m) => { const [c, d] = m && m.teinte || [w.c, w.d]; app.style.setProperty('--c', c); app.style.setProperty('--d', d); };
   function closeUp(w) { Gl.use(Carte.view); Carte.close(W.indexOf(w)); }
   function runMission(w, mi, n) {
-    const m = Mondes.all[w.id][mi], k = w.id + '.' + mi; cur = { w, m, mi }; vars(w); save.at[k] = n; store(); const s = m.steps[n], next = () => runMission(w, mi, n + 1);
+    const m = Mondes.all[w.id][mi], k = w.id + '.' + mi; cur = { w, m, mi }; vars(w, m); save.at[k] = n; store(); const s = m.steps[n], next = () => runMission(w, mi, n + 1);
     if (!s) { save.at[k] = 0; save.done[k] = (save.done[k] || 0) + 1; store(); return gain(w, k, mi * 2, () => { closeUp(w); hub(w, m); }); }
     if (s.t === 'dit') { closeUp(w); talk(s.l, next, head(n)); }
     if (s.t === 'concept') concept(w, s, n, next);
@@ -86,7 +94,7 @@
   }
   function concept(w, s, n, next) { closeUp(w); Sound.fx('talk'); show('fait', `${head(n)}<article class="concept"><div class="photo">${image(s)}</div><p class="avant">Bon à savoir avant de jouer</p><h2>${s.title}</h2><p>${s.text}</p>${btn('next', 'À moi de jouer !', 'main')}</article>`, { quit: missionActs.quit, next }); }
   function play(w, s, o) {
-    stopGame(); Gl.use(null); let hints = 0, ended = false; cur.skip = o.next;
+    stopGame(); Gl.use(null); vars(w, cur.m); let hints = 0, ended = false; cur.skip = o.next;
     show('jeu', `${head(o.head, true)}<div class="sous"><b>${s.name}</b><span class="part"></span></div><div class="zone"></div><footer class="parle"><span class="qui">${boulon('')}</span><p class="txt" aria-live="polite"></p></footer>`, {
       quit: missionActs.quit, hint: () => { if (ended || !game) return; hints++; obs(w.id, 'hints'); api.say(game.hint(Math.min(3, hints)), 'pense'); const b = $('.aide'); b.dataset.n = Math.min(3, hints); if (hints === 3 && game.solve) setTimeout(() => say('Toujours coincé ? Touche encore l’ampoule : Boulon le fera avec toi.'), 1500); if (hints > 3 && game.solve) { game.solve(); } },
     });
@@ -105,13 +113,13 @@
   /* ---------- Camp de base d'un monde ---------- premier niveau : missions, classeur, quiz, curiosités, essais. La flèche remonte d'un niveau. */
   const pl = (n, t) => `${n} ${t}${n > 1 ? 's' : ''}`;
   function vue(w, titre, html, a, retour) { stopGame(); cur = { w }; vars(w); closeUp(w); show('camp', `<header class="tete">${rond('retour', 'back', 'Retour')}<h1>${titre}</h1><button class="solde" data-a="station" aria-label="Ma station">${ico('brick')}<b>${total()}</b></button></header><div class="defile">${html}</div>`, Object.assign({ retour: retour || (() => hub(w)) }, a)); }
-  function hub(w, finie) {
-    const id = w.id, ms = Mondes.all[id], fs = fiches(id), nf = fs.filter(f => aFiche(f.k)).length, qs = pretes(id).length, qt = questions(id), ng = qt.filter(q => save.good.includes(q.k)).length, asks = ms.flatMap(m => m.asks);
+  function hub(w, bravo) {
+    const id = w.id, ms = Mondes.all[id], fs = fiches(id), nf = fs.filter(f => aFiche(f.k)).length, qs = pretes(id).length, qt = questions(id), ng = qt.filter(q => save.good.includes(q.k)).length, asks = ms.flatMap(m => m.asks), faites = ms.filter((m, i) => finie(w, i)), na = faites.flatMap(m => m.asks).length;
     const tuile = (a, ic, t, p, n) => `<button class="tuile ${a}" data-a="${a}">${ico(ic)}<b>${t}</b><small>${p}</small>${n ? `<i class="nb">${n}</i>` : ''}</button>`;
-    vue(w, w.name, `${finie ? `<div class="bravo">${boulon('joie')}<p><b>Mission accomplie, capitaine !</b><br>${qs ? `Tu as débloqué des questions : <b>${pl(qs, 'brique')}</b> à gagner.` : 'Tu peux creuser, aller ailleurs, ou t’arrêter là.'}</p></div>` : ''}
+    vue(w, w.name, `${bravo ? `<div class="bravo">${boulon('joie')}<p><b>Mission accomplie, capitaine !</b><br>${qs ? `Tu as débloqué des questions : <b>${pl(qs, 'brique')}</b> à gagner.` : 'Tu peux creuser, aller ailleurs, ou t’arrêter là.'}${save.done[id + '.' + ms.indexOf(bravo)] === 1 ? ' Et voici de nouvelles <b>questions curieuses</b> et une <b>expérience</b> !' : ''}</p></div>` : ''}
       <div class="tuiles">${tuile('classeur', 'cards', 'Le classeur', `${nf} fiche${nf > 1 ? 's' : ''} sur ${fs.length}`)}${tuile('quiz', 'star', 'Le quiz', qs ? `${pl(qs, 'brique')} à gagner` : ng === qt.length ? 'Tout est trouvé !' : 'Joue pour débloquer', qs)}</div>
       ${ms.map((m, i) => { const k = id + '.' + i, d = save.done[k], g = w.gains[i * 2], h = w.gains[i * 2 + 1]; return `<button class="mission${d ? ' faite' : ''}" data-a="mission" data-v="${i}"><span class="mi"><small>Mission ${i + 1}${d ? ' · réussie' : save.at[k] ? ' · en cours' : ''}</small><b>${m.title}</b><span>${m.pitch}</span></span><span class="lots">${[[g, k], [h, k + 'd']].map(([p, c]) => `<i class="${save.won.includes(c) ? 'on' : ''}"><img src="${Pieces.thumb(p, 4)}" alt=""></i>`).join('')}</span></button>`; }).join('')}
-      <div class="tuiles">${tuile('curieux', 'ask', 'Questions curieuses', pl(asks.length, 'réponse') + ' surprenante' + (asks.length > 1 ? 's' : ''))}${tuile('essais', 'flask', 'À essayer en vrai', pl(ms.length, 'expérience'))}</div>
+      <div class="tuiles">${tuile('curieux', 'ask', 'Questions curieuses', na ? `${na} sur ${asks.length}` : 'Joue pour débloquer')}${tuile('essais', 'flask', 'À essayer en vrai', faites.length ? `${faites.length} sur ${ms.length}` : 'Joue pour débloquer')}</div>
       <div class="row fin">${btn('station', 'Ma station')}${btn('map', 'Autre monde', 'main')}</div>`, { retour: () => map(), classeur: () => classeur(w), quiz: () => quiz(w), mission: i => mission(w, +i), curieux: () => curieux(w), essais: () => essais(w) });
   }
   function mission(w, mi) {
@@ -153,15 +161,17 @@
   }
 
   /* ---------- Questions curieuses et expériences ---------- */
+  // questions curieuses et expériences : elles arrivent quand leur mission est terminée
+  const finie = (w, i) => !!save.done[w.id + '.' + i], verrou = (w, i, quoi) => `<section class="verrou"><h2>${quoi}</h2><p>À débloquer en terminant la mission <b>${Mondes.all[w.id][i].title}</b>.</p>${btn('mission', 'Voir la mission', '', i)}</section>`;
   function curieux(w) {
-    const id = w.id, asks = Mondes.all[id].flatMap(m => m.asks); vue(w, 'Questions curieuses', `<section><h2>Qu’est-ce qui t’intrigue ?</h2>${asks.map((a, i) => `<button class="question${save.asked.includes(id + '.' + i) ? ' vu' : ''}" data-a="ask" data-v="${i}">${ico('ask')}<span>${a[0]}</span></button>`).join('')}<button class="question moi" data-a="mine">${ico('bulb')}<span>J’ai une autre question !</span></button></section>`, {
-      ask: i => { const k = id + '.' + i; if (!save.asked.includes(k)) { save.asked.push(k); store(); } open(`<h2>${asks[i][0]}</h2><p>${asks[i][1]}</p>${btn('close', 'D’accord !', 'main')}`); app.querySelectorAll('.question')[i].classList.add('vu'); },
+    const id = w.id, ms = Mondes.all[id], asks = ms.flatMap((m, j) => m.asks.map(a => [...a.slice(0, 2), j])); vue(w, 'Questions curieuses', `${ms.map((m, j) => finie(w, j) ? `<section><h2>${m.title}</h2>${asks.map((a, i) => a[2] !== j ? '' : `<button class="question${save.asked.includes(id + '.' + i) ? ' vu' : ''}" data-a="ask" data-v="${i}">${ico('ask')}<span>${a[0]}</span></button>`).join('')}</section>` : verrou(w, j, pl(m.asks.length, 'question curieuse').replace('question ', m.asks.length > 1 ? 'questions ' : 'question '))).join('')}<section><h2>Et toi ?</h2><button class="question moi" data-a="mine">${ico('bulb')}<span>J’ai une autre question !</span></button></section>`, {
+      mission: i => mission(w, +i), ask: (i, b) => { const k = id + '.' + i; if (!save.asked.includes(k)) { save.asked.push(k); store(); } open(`<h2>${asks[i][0]}</h2><p>${asks[i][1]}</p>${btn('close', 'D’accord !', 'main')}`); b.classList.add('vu'); },
       mine: () => { open(`<h2>Ta question</h2><p>Écris-la ici. Elle sera gardée dans ton carnet, pour la chercher avec quelqu’un.</p><textarea maxlength="240" rows="3" aria-label="Ta question" placeholder="Et pourquoi…"></textarea>${btn('keep', 'Garder ma question', 'main')}${btn('close', 'Annuler')}`); $('textarea', modal).focus(); },
       keep: () => { const v = $('textarea', modal).value.trim(); if (v) { save.notes.push({ w: id, t: v }); store(); say('C’est noté dans ton carnet !'); Sound.fx('good'); } close(); },
     });
   }
   function essais(w) {
-    const ms = Mondes.all[w.id]; vue(w, 'À essayer en vrai', ms.map((m, i) => `<section class="vrai"><h2>${m.real.title}</h2><p>${m.real.text}</p>${save.real[w.id + '.' + i] ? `<p class="plus">${m.real.answer}</p>` : btn('real', 'J’ai essayé, ou je veux savoir', '', i)}</section>`).join(''), { real: (i, b) => { save.real[w.id + '.' + i] = true; store(); b.outerHTML = typo(`<p class="plus">${ms[i].real.answer}</p>`); } });
+    const ms = Mondes.all[w.id]; vue(w, 'À essayer en vrai', ms.map((m, i) => !finie(w, i) ? verrou(w, i, 'Une expérience') : `<section class="vrai"><h2>${m.real.title}</h2><p>${m.real.text}</p>${save.real[w.id + '.' + i] ? `<p class="plus">${m.real.answer}</p>` : btn('real', 'J’ai essayé, ou je veux savoir', '', i)}</section>`).join(''), { mission: i => mission(w, +i), real: (i, b) => { save.real[w.id + '.' + i] = true; store(); b.outerHTML = typo(`<p class="plus">${ms[i].real.answer}</p>`); } });
   }
 
   /* ---------- Station ---------- */
@@ -183,7 +193,7 @@
     Gl.use(Carte.view); const l = W.map(w => [w, fiches(w.id)]).map(([w, f]) => [w, f.filter(x => aFiche(x.k)), f.length]);
     show('page', `<header class="tete">${rond('map', 'back', 'Retour')}<h1>Mon carnet</h1><span class="vide-b"></span></header><div class="defile">${l.some(x => x[1].length) ? l.filter(x => x[1].length).map(([w, f, n]) => `<section><h2>${w.name} <small>${f.length} sur ${n}</small></h2><div class="cartes">${f.map(x => carteFiche(w, x)).join('')}</div></section>`).join('') : '<section><h2>Mes fiches</h2><p>Chaque mission t’apporte des fiches. Tu les retrouveras toutes ici, et dans le classeur de chaque planète.</p></section>'}
       <section><h2>Mes questions</h2>${save.notes.length ? `<ul class="notes">${save.notes.map(n => `<li style="--c:${Data.world(n.w).c}">${esc(n.t)}</li>`).join('')}</ul>` : '<p>Une question te trotte dans la tête ? Écris-la dans les « Questions curieuses » d’une planète.</p>'}</section>
-      <section><h2>À essayer en vrai</h2>${W.flatMap(w => Mondes.all[w.id].map(m => `<details style="--c:${w.c}"><summary>${m.real.title}</summary><p>${m.real.text}</p></details>`)).join('')}</section></div>`, { fiche: lire });
+      <section><h2>À essayer en vrai</h2>${W.flatMap(w => Mondes.all[w.id].filter((m, i) => finie(w, i)).map(m => `<details style="--c:${w.c}"><summary>${m.real.title}</summary><p>${m.real.text}</p></details>`)).join('') || '<p>Chaque mission terminée débloque une expérience à faire à la maison.</p>'}</section></div>`, { fiche: lire });
   }
 
   /* ---------- Réglages et parents ---------- */
@@ -198,7 +208,7 @@
   $('#tourne').innerHTML = boulon('oh') + '<p>Tourne ton téléphone<br>dans l’autre sens !</p>';
   function essai() {
     const w = Data.world(ESSAI[1]), mi = +ESSAI[2], m = Mondes.all[w.id][mi], d = ESSAI[3] === 'd', dire = q => { if (parent === window) location.href = 'test.html'; else parent.postMessage(q, '*'); };
-    cur = { w, m, mi }; vars(w); Sound.mood(w.id); missionActs.quit = () => dire('quitter');
+    cur = { w, m, mi }; Sound.mood(w.id); missionActs.quit = () => dire('quitter');
     const fin = () => dire('fini'); if (d) play(w, m.bonus, { head: m.steps.length, next: fin }); else enchaine(w, m, Mondes.jeux(m).find(j => j.l[0] === +ESSAI[3]).l, fin);
   }
   if (ESSAI) essai(); else title();

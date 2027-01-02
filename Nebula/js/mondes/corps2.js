@@ -63,7 +63,7 @@
   }
 
   const mission = {
-    title: 'La machine à bouger', format: 'Assembler et coordonner', pitch: 'Sans os, tu serais une crêpe. Sans muscles, une statue. Viens voir comment ça marche !',
+    title: 'La machine à bouger', teinte: ['#a679dd', '#40265f'], format: 'Assembler et coordonner', pitch: 'Sans os, tu serais une crêpe. Sans muscles, une statue. Viens voir comment ça marche !',
     steps: [
       { t: 'dit', l: [['oups', 'Capitaine, j’ai éternué près du squelette du labo… et <b>patatras</b>.'], ['pense', 'Il a 206 os. Heureusement, seuls les plus gros sont tombés.'], ['joie', 'Petite astuce : tu as le même modèle sur toi !']] },
       { t: 'concept', id: 'os', draw: 'os', title: 'Une charpente qui se plie', text: 'Tes os te tiennent debout et protègent ce qui est fragile, comme ton cerveau. Un os ne se plie pas. Mais là où deux os se rencontrent, il y a une <b>articulation</b> : le coude, le genou, l’épaule…' },
@@ -92,5 +92,5 @@
       ['coord', 'Pour attraper une balle lancée, que fait ton cerveau ?', ['Il devine où elle sera', 'Il ferme les yeux', 'Il attend qu’elle s’arrête'], 'Il prévoit son chemin et y envoie ta main.'],
     ],
   };
-  if (typeof module !== 'undefined') module.exports = { OS, TOURS, main, TIRS, VOL, LIM, mission }; else Mondes.add('corps', mission);
+  if (typeof module !== 'undefined') module.exports = { OS, TOURS, main, TIRS, VOL, LIM, mission }; else Mondes.add('bio', mission);
 })();

@@ -74,7 +74,7 @@
   }
 
   const mission = {
-    title: 'La serre qui fait la tête', format: 'Expérimenter', pitch: 'Soigne trois plantes grognons, puis guide la lumière au fond d’une grotte.',
+    title: 'La serre qui fait la tête', teinte: ['#62b866', '#1b4a38'], format: 'Expérimenter', pitch: 'Soigne trois plantes grognons, puis guide la lumière au fond d’une grotte.',
     steps: [
       { t: 'dit', l: [['oups', 'J’ai voulu m’occuper des plantes du labo. J’ai donné la même chose à toutes… et elles boudent.'], ['pense', 'Je crois que chacune a ses goûts. Mais une plante, ça ne parle pas. Enfin… pas avec des mots.']] },
       { t: 'concept', id: 'besoins', draw: 'besoins', title: 'Chaque plante a ses goûts', text: 'Une plante a besoin d’<b>eau</b> et de <b>lumière</b>, mais pas toujours autant. Tout dépend de l’endroit d’où elle vient. Une plante ne parle pas : ce sont ses feuilles qui racontent ce qui ne va pas.' },
@@ -102,5 +102,5 @@
       ['detour', 'Quelle astuce aide à trouver un long chemin ?', ['Partir de l’arrivée', 'Aller plus vite', 'Fermer les yeux'], 'On remonte vers le départ, et les deux bouts se rejoignent.'],
     ],
   };
-  if (typeof module !== 'undefined') module.exports = { make, trace, NIV, DUR, PL, signe, mission }; else Mondes.add('plantes', mission);
+  if (typeof module !== 'undefined') module.exports = { make, trace, NIV, DUR, PL, signe, mission }; else Mondes.add('bio', mission);
 })();

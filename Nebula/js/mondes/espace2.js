@@ -67,7 +67,7 @@
   }
 
   const mission = {
-    title: 'Le bal du ciel', format: 'Observer et ranger', pitch: 'Pourquoi la Lune change-t-elle de forme ? Et où vont les huit planètes ?',
+    title: 'Le bal du ciel', teinte: ['#4aa3e0', '#12365c'], format: 'Observer et ranger', pitch: 'Pourquoi la Lune change-t-elle de forme ? Et où vont les huit planètes ?',
     steps: [
       { t: 'dit', l: [['oh', 'Capitaine ! Hier, la Lune était ronde. Ce soir, il en manque un bout !'], ['oups', 'Quelqu’un l’a mangée ? Pourtant, je n’ai trouvé aucune miette.'], ['joie', 'Viens, on va se mettre <b>au-dessus</b> de la Terre pour comprendre.']] },
       { t: 'concept', id: 'phases', draw: 'phases', title: 'La Lune n’a pas de lampe', text: 'La Lune ne brille pas toute seule : le Soleil l’éclaire. Il en éclaire toujours <b>une moitié</b>. Mais depuis la Terre, on voit un plus ou moins grand morceau de cette moitié.' },
@@ -95,5 +95,5 @@
       ['eclipse', 'Pendant une éclipse de Soleil, qui est au milieu ?', ['La Lune', 'La Terre', 'Le Soleil'], 'La Lune passe devant le Soleil et nous le cache.'],
     ],
   };
-  if (typeof module !== 'undefined') module.exports = { LUNES, CACHE, juge, PL, mission }; else Mondes.add('espace', mission);
+  if (typeof module !== 'undefined') module.exports = { LUNES, CACHE, juge, PL, mission }; else Mondes.add('techno', mission);
 })();

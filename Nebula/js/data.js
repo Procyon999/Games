@@ -1,14 +1,19 @@
 /* Les mondes, et les textes qui ne dépendent pas d'une mission. Les missions sont dans js/mondes/. */
 (function () {
   'use strict';
-  // gains : pièces spéciales, dans l'ordre : mission 1, défi 1, mission 2, défi 2
+  // gains : pièces spéciales, dans l'ordre : mission 1, défi 1, mission 2, défi 2, etc.
   const WORLDS = [
-    { id: 'espace', name: 'La station spatiale', hook: 'Pourquoi la Lune ne nous tombe pas dessus ?', c: '#4aa3e0', d: '#12365c', gains: ['parabole', 'reacteur', 'dome', 'planete'] },
-    { id: 'plantes', name: 'Le labo des plantes', hook: 'De quoi un arbre est-il fait ?', c: '#62b866', d: '#1b4a38', gains: ['arbre', 'tournesol', 'fleurs', 'abeille'] },
-    { id: 'corps', name: 'Le labo du corps humain', hook: 'Que se passe-t-il sous ta peau quand tu cours ?', c: '#a679dd', d: '#40265f', gains: ['coeur', 'globule', 'os', 'bulles'] },
-    { id: 'enquete', name: 'Le bureau des détectives', hook: 'Qui a croqué la comète en sucre ?', c: '#e06a52', d: '#5a2430', gains: ['lampe', 'telescope', 'porte', 'hublot'] },
-    { id: 'invention', name: 'L’atelier des inventeurs', hook: 'Comment faire obéir une machine ?', c: '#efb335', d: '#5b3d17', gains: ['engrenage', 'robot', 'ampoule', 'helice'] },
+    { id: 'techno', name: 'Turbina', genre: 'Planète des machines et de l’espace', hook: 'Pourquoi la Lune ne nous tombe pas dessus ?', c: '#4aa3e0', d: '#12365c', gains: ['parabole', 'reacteur', 'dome', 'planete', 'engrenage', 'robot', 'ampoule', 'helice'] },
+    { id: 'bio', name: 'Vivalia', genre: 'Planète du vivant', hook: 'De quoi un arbre est-il fait ? Et toi ?', c: '#62b866', d: '#1b4a38', gains: ['arbre', 'tournesol', 'fleurs', 'abeille', 'coeur', 'globule', 'os', 'bulles'] },
+    { id: 'enquete', name: 'Énigma', genre: 'Planète des détectives', hook: 'Qui a croqué la comète en sucre ?', c: '#e06a52', d: '#5a2430', gains: ['lampe', 'telescope', 'porte', 'hublot', 'phare', 'coffret', 'fantome', 'balance'] },
+    { id: 'langue', name: 'Babélia', genre: 'Planète des langues', hook: 'How do you do? Et comment naissent les mots ?', c: '#ef8fb0', d: '#5c2347', gains: ['livre', 'lettre', 'bulle', 'plume', 'bus', 'perroquet', 'cabine', 'tasse'] },
+    { id: 'nombre', name: 'Numéria', genre: 'Planète des nombres et des formes', hook: 'Peut-on voir une multiplication ?', c: '#a679dd', d: '#40265f', gains: ['boulier', 'toupie', 'pyramide', 'spirale', 'cubes', 'infini', 'pizza', 'de'] },
+    { id: 'temps', name: 'Chronoterra', genre: 'Planète de l’histoire et de la géographie', hook: 'Qui était là en premier : toi, la tour Eiffel ou le T. rex ?', c: '#efb335', d: '#5b3d17', gains: ['dino', 'sablier', 'globe', 'voilier', 'moulin', 'boussole', 'temple', 'chateau'] },
   ];
+  // version 2 du jeu : cinq mondes. Chacun est devenu une partie d'une planète : [planète, numéro de sa première mission]
+  const ANCIEN = { espace: ['techno', 0], invention: ['techno', 2], plantes: ['bio', 0], corps: ['bio', 2] };
+  // 'espace.1.3' devient 'techno.1.3', 'corps.0d' devient 'bio.2d'
+  const cle = k => { const p = k.split('.'), a = ANCIEN[p[0]]; return a ? [a[0], p[1].replace(/^\d+/, n => +n + a[1]), ...p.slice(2)].join('.') : k; };
   const Mondes = {
     all: {}, // all[monde] : ses missions, dans l'ordre
     add(id, m) { (this.all[id] = this.all[id] || []).push(m); },
@@ -19,8 +24,8 @@
   const INTRO = [
     ['oh', 'Bip ! Quelqu’un ! Enfin quelqu’un !'],
     ['', 'Je m’appelle <b>Boulon</b>. Ici, c’était la station Nébula, pleine de gens qui posaient des questions toute la journée.'],
-    ['oups', 'Une tempête d’étoiles l’a éparpillée en mille briques sur cinq mondes. Il ne reste que cette dalle… et moi.'],
-    ['pense', 'Dans chaque monde, il y a un mystère. Je crois que les pièces reviennent quand on commence à comprendre.'],
+    ['oups', 'Une tempête d’étoiles l’a éparpillée en mille briques sur six planètes. Il ne reste que cette dalle… et moi.'],
+    ['pense', 'Sur chaque planète, il y a des mystères. Je crois que les pièces reviennent quand on commence à comprendre.'],
     ['joie', 'Tu veux bien être capitaine ? Tu choisis où on va, et tu reconstruis la station <b>comme tu veux</b>.'],
   ];
   const CREDITS = [
@@ -28,6 +33,6 @@
     ['Cellules du sang', 'Bruce Wetzel et Harry Schaefer, National Cancer Institute', 'domaine public'], ['Dionée', 'Noah Elhardt', 'CC BY-SA 2.5'],
     ['Koala', 'Diliff', 'CC BY-SA 3.0'], ['Machine d’Anticythère', 'Marsyas', 'CC BY 2.5'],
   ];
-  const Data = { WORLDS, INTRO, CREDITS, world: id => WORLDS.find(w => w.id === id) };
+  const Data = { WORLDS, ANCIEN, cle, INTRO, CREDITS, world: id => WORLDS.find(w => w.id === id) };
   if (typeof module !== 'undefined') module.exports = { Data, Mondes }; else { window.Data = Data; window.Mondes = Mondes; }
 })();

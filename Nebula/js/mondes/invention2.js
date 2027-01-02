@@ -71,7 +71,7 @@
   }
 
   const mission = {
-    title: 'Lumière et gros bras', format: 'Relier et équilibrer', pitch: 'Comment allumer une lampe ? Et comment soulever dix kilos avec un petit doigt ?',
+    title: 'Lumière et gros bras', teinte: ['#efb335', '#5b3d17'], format: 'Relier et équilibrer', pitch: 'Comment allumer une lampe ? Et comment soulever dix kilos avec un petit doigt ?',
     steps: [
       { t: 'dit', l: [['oups', 'Plus de lumière dans l’atelier ! Une souris galactique a <b>mélangé tous les fils</b>.'], ['pense', 'La pile est neuve. Les lampes aussi. Alors pourquoi rien ne s’allume ?']] },
       { t: 'concept', id: 'courant', draw: 'courant', title: 'Le courant doit faire le tour', text: 'Le courant part de la pile, traverse la lampe… et doit <b>revenir à la pile</b>. Ce chemin en boucle s’appelle un <b>circuit</b>. Un seul trou, et tout s’arrête. À la maison, les prises sont bien trop puissantes : on ne joue jamais avec !' },
@@ -100,5 +100,5 @@
       ['somme', 'À droite : 3 kg à 2 pas, et 1 kg à 4 pas. Quel est l’effort total ?', ['10', '7', '4'], '3 × 2 = 6, puis 1 × 4 = 4. En tout, 10.'],
     ],
   };
-  if (typeof module !== 'undefined') module.exports = { CIR, circuit, suit, BAL, BALD, resous, effort, mission }; else Mondes.add('invention', mission);
+  if (typeof module !== 'undefined') module.exports = { CIR, circuit, suit, BAL, BALD, resous, effort, mission }; else Mondes.add('techno', mission);
 })();

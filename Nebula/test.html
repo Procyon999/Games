@@ -45,15 +45,22 @@
 <script src="js/mondes/corps2.js"></script>
 <script src="js/mondes/enquete.js"></script>
 <script src="js/mondes/enquete2.js"></script>
+<script src="js/mondes/enquete3.js"></script>
 <script src="js/mondes/invention.js"></script>
 <script src="js/mondes/invention2.js"></script>
+<script src="js/mondes/langue.js"></script>
+<script src="js/mondes/langue2.js"></script>
+<script src="js/mondes/nombre.js"></script>
+<script src="js/mondes/nombre2.js"></script>
+<script src="js/mondes/temps.js"></script>
+<script src="js/mondes/temps2.js"></script>
 <script>
 /* Liste construite à partir des missions : un nouveau jeu y apparaît tout seul.
    Chaque jeu est le vrai, ouvert dans index.html#essai=monde.mission.étape (« d » pour le défi). */
 (function () {
   'use strict';
   const KEY = 'nebula.essais', $ = s => document.querySelector(s), cadre = $('#cadre'), modal = $('#modal'), nb = s => s.replace(/ ([?!:;])/g, '\u00a0$1');
-  let vus = []; try { vus = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { /* stockage refusé */ }
+  let vus = []; try { vus = (JSON.parse(localStorage.getItem(KEY)) || []).map(Data.cle); /* anciens noms de planètes */ } catch (e) { /* stockage refusé */ }
   const mondes = Data.WORLDS.map(w => ({ w, m: Mondes.all[w.id].map((m, i) => ({ m, l: Mondes.jeux(m).map(j => ({ s: j, k: `${w.id}.${i}.${j.l[0]}`, n: j.l.length })).concat({ s: m.bonus, k: `${w.id}.${i}.d`, d: true }) })) }));
   const jeux = mondes.flatMap(q => q.m.flatMap(m => m.l));
   $('#liste').innerHTML = mondes.map(({ w, m }) => `<section data-w="${w.id}" style="--c:${w.c}"><h2>${w.name}<span></span></h2>${m.map(({ m, l }, i) => `<h3>Mission ${i + 1} : ${nb(m.title)}</h3>${l.map(({ s, k, d, n }) => `<div class="ligne" data-k="${k}"><label><input type="checkbox" aria-label="${nb(s.name)} : testé"></label><button><span>${nb(s.name)}${d ? '<small>Défi</small>' : n > 1 ? `<small>${n} étapes à la suite</small>` : ''}</span><b class="joue">Jouer</b></button></div>`).join('')}`).join('')}</section>`).join('');

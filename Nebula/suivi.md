@@ -4,17 +4,18 @@ Dernière mise à jour : 2 janvier 2027.
 
 ## En bref
 
-Jeu d'exploration et de curiosité pour smartphone, pensé pour des enfants qui lisent bien. Cinq mondes en 3D, deux missions par monde, un classeur de fiches, un quiz, et une station spatiale à construire librement avec les pièces gagnées.
+Jeu d'exploration et de curiosité pour smartphone, pensé pour des enfants qui lisent bien. Six planètes en 3D, quatre missions par planète (24 en tout), un classeur de fiches, un quiz, et une station spatiale à construire librement avec les pièces gagnées.
 Jeu web installable (PWA) en HTML, CSS et JavaScript simples, comme Flacons et Murder : ni compilation, ni serveur, ni coût. La 3D utilise three.js, copié dans le dossier.
 
 - **Adresse :** https://procyon999.github.io/Games/Nebula/ (respecter les majuscules)
-- **État :** version 2 terminée et testée sur PC (janvier 2027).
+- **État :** version 3 en ligne (six planètes, 24 missions), testée sur PC (janvier 2027).
 
 ## Décisions prises
 
 - Voyage en 3D, missions en 2D (sauf le voyage dans le sang, en 3D).
 - Motivation : construire sa station. La construction reste une **récompense** : chaque pièce se gagne et se compte (voir « Les récompenses »).
-- Cinq mondes avec deux missions chacun, toutes libres d'accès, pour repérer ce qui plaît.
+- Six planètes avec quatre missions chacune, toutes libres d'accès, pour repérer ce qui plaît. Station spatiale et inventeurs sont réunis sur Turbina, plantes et corps humain sur Vivalia.
+- Langues : français et anglais pour commencer. L'anglais se lit toujours à l'écran ; la voix est celle de l'appareil, et le jeu marche sans elle.
 - Pas de chrono, pas de note, pas de vie perdue. Trois indices de plus en plus précis, puis Boulon le fait avec l'enfant. On peut toujours passer, faire une pause ou changer de monde.
 - Le coin des parents (dans les réglages) montre des traces de curiosité, pas des résultats. Rien ne quitte l'appareil.
 
@@ -22,37 +23,52 @@ Jeu web installable (PWA) en HTML, CSS et JavaScript simples, comme Flacons et M
 
 - **Au départ :** seulement la petite scène de la station. Boulon est unique.
 - **Brique de base** (les six premières de la boîte, au choix) : une par bonne réponse au quiz. Chaque question ne rapporte qu'une fois. Une erreur ne coûte rien, la question revient plus tard.
-- **Pièce spéciale :** une à la fin de chaque mission et de chaque défi, la première fois seulement. Ordre dans `gains` (`data.js`) : mission 1, défi 1, mission 2, défi 2.
+- **Pièce spéciale :** une à la fin de chaque mission et de chaque défi, la première fois seulement. Ordre dans `gains` (`data.js`) : mission 1, défi 1, mission 2, défi 2, etc. (huit par planète).
 - **Compteur :** pièces possédées (`owned`) moins pièces posées. Enlever ou annuler rend la pièce.
 
 ## Navigation sur une planète
 
-Premier niveau : classeur, quiz, les deux missions, questions curieuses, expériences. Chacun ouvre son écran, et la flèche remonte d'un niveau.
+Premier niveau : classeur, quiz, les quatre missions, questions curieuses, expériences. Chacun ouvre son écran, et la flèche remonte d'un niveau.
 Avant chaque jeu, une fiche explique le concept. Elle rejoint le classeur après le jeu. Les fiches de découverte y entrent dès qu'elles sont lues. Une question du quiz n'apparaît que si sa fiche est dans le classeur.
 
 ## Les missions
 
-| Monde | Format | Jeux | Défi |
-|---|---|---|---|
-| Station spatiale | Viser et observer | Canon en orbite, fronde spatiale | Murs d'astéroïdes |
-| Plantes | Expérimenter | Serre, miroirs | Grandes grottes |
-| Corps humain | Arcade et rythme | Battre le cœur, voyage en globule rouge | Globule blanc |
-| Détectives | Observer et déduire | Lampe spéciale, neuf suspects, code de César | Qui ment ? |
-| Inventeurs | Construire et programmer | Engrenages, robot à programmer | Vitesse des roues |
-| Station spatiale 2 | Observer et ranger | Phases de la Lune, ordre des planètes | Phases cachées, éclipses |
-| Plantes 2 | Guider et associer | Abeille et pollen, graines voyageuses | Toiles d'araignée |
-| Corps humain 2 | Assembler et coordonner | Squelette, muscles du bras | Fruits qui bougent |
-| Détectives 2 | Comparer et déduire | Cinq différences, coffre à code | Codes plus longs |
-| Inventeurs 2 | Relier et équilibrer | Circuit électrique, bascule | Plusieurs caisses |
+| Planète | Mission | Jeux | Défi | Fichier |
+|---|---|---|---|---|
+| **Turbina** (technologie) | La Lune qui tombe | Canon en orbite, fronde spatiale | Murs d'astéroïdes | `espace.js` |
+| | Le bal du ciel | Phases de la Lune, ordre des planètes | Phases cachées, éclipses | `espace2.js` |
+| | Les machines obéissantes | Engrenages, robot à programmer | Vitesse des roues | `invention.js` |
+| | Lumière et gros bras | Circuit électrique, bascule | Plusieurs caisses | `invention2.js` |
+| **Vivalia** (biologie) | La serre qui fait la tête | Serre, miroirs | Grandes grottes | `plantes.js` |
+| | Les graines voyageuses | Abeille et pollen, graines | Toiles d'araignée | `plantes2.js` |
+| | Mission globule rouge | Battre le cœur, voyage dans le sang | Globule blanc | `corps.js` |
+| | La machine à bouger | Squelette, muscles du bras | Fruits qui bougent | `corps2.js` |
+| **Énigma** (détectives) | La comète en sucre | Lampe spéciale, neuf suspects, code de César | Qui ment ? | `enquete.js` |
+| | Le fantôme du musée | Cinq différences, coffre à code | Codes plus longs | `enquete2.js` |
+| | Le phare qui parle | Code morse, qui était où ? | Jusqu'à cinq suspects | `enquete3.js` |
+| | Le voleur d'ombres | Ombres, fausse pièce à la balance | Neuf pièces, deux pesées | `enquete3.js` |
+| **Babélia** (langues) | L'atelier des mots | Préfixes et suffixes, nom ou verbe | Mots à deux métiers | `langue2.js` |
+| | La phrase en panne | Phrases à remettre en ordre, accords | a / à, et / est… | `langue2.js` |
+| | Hello, little robot! | Écouter et toucher, mots cousins | Big, small, not | `langue2.js` |
+| | Simon says… | Simon says, phrases anglaises | Poser une question | `langue2.js` |
+| **Numéria** (nombres) | Le marché des nombres | Le compte est bon, rectangles | Grands nombres | `nombre2.js` |
+| | Le palais des miroirs | Symétrie, pavage | Deux miroirs, diagonale | `nombre2.js` |
+| | La machine secrète | Sudoku de fruits, règle cachée | Sudoku 6 × 6 | `nombre2.js` |
+| | La pizzeria du hasard | Fractions, chances | Fractions à ajouter | `nombre2.js` |
+| **Chronoterra** (histoire, géographie) | La machine à remonter le temps | Frise, fouilles | Frise des inventions | `temps2.js` |
+| | Le tour du monde | Continents et océans, où habitent-ils ? | Latitude et longitude | `temps2.js` |
+| | La France en morceaux | Villes, boussole | Diagonales, carte tournée | `temps2.js` |
+| | L'atelier des anciens | Chiffres romains, Moyen Âge ou pas ? | 4, 9, 49 | `temps2.js` |
 
-Chaque mission apporte aussi trois questions curieuses et une expérience à faire en vrai. L'enquête change de coupable à chaque partie.
+Chaque mission terminée débloque aussi ses trois questions curieuses et son expérience à faire en vrai. L'enquête change de coupable à chaque partie.
 
 ## Organisation (dans `Nebula/`)
 
 | Emplacement | Contenu |
 |---|---|
-| `js/mondes/*.js` | Un fichier par mission (`espace.js`, `espace2.js`…) : ses jeux, et ses textes tout en bas (`mission`) |
-| `js/dessins.js` | Dessins des fiches |
+| `js/mondes/*.js` | Les missions (voir le tableau). Pour `langue`, `nombre` et `temps` : les jeux dans `langue.js`, les textes des quatre missions dans `langue2.js`. Pour les autres : jeux puis textes dans le même fichier |
+| `js/dessins.js`, `js/dessins2.js` | Dessins des fiches |
+| `css/style.css`, `css/jeux.css` | Aspect général, puis nouveaux jeux de la version 3 |
 | `js/data.js` | Liste des mondes, introduction, crédits des photos |
 | `js/pieces.js` | Pièces de construction, couleurs, mouvements |
 | `js/station.js`, `js/carte.js`, `js/scene.js` | Construction, carte 3D, socle 3D |
@@ -67,7 +83,7 @@ Chaque mission apporte aussi trois questions curieuses et une expérience à fai
 ## Faire évoluer
 
 - **Changer un texte ou une question :** en bas du fichier du monde. Sans risque.
-- **Nouvelle mission :** un nouveau fichier qui finit par `Mondes.add('monde', mission)`, et deux pièces de plus dans `gains`.
+- **Nouvelle mission :** un nouveau fichier qui finit par `Mondes.add('monde', mission)`, et deux pièces de plus dans `gains`. L'ordre des missions sur une planète est l'ordre de chargement des fichiers dans `index.html` : **toujours ajouter à la fin**.
 - **Étapes d'une mission (`steps`) :** `dit` (dialogue), `concept` (fiche avant un jeu), `jeu`, `fait` (découverte, avec photo ou dessin).
 - **Enquête en plusieurs étapes :** ajouter `chaine: 'Son nom'` à la mission. « Rejouer un jeu » et `test.html` proposent alors un seul bouton, qui enchaîne tous ses jeux.
 - **Nouvelle question de quiz (`quiz`) :** `[fiche, question, [bonne réponse, fausse, fausse], explication]`. Le jeu mélange les réponses. **L'ajouter à la fin de la liste**, sinon les réussites se décalent.
@@ -86,13 +102,13 @@ npm install --no-save puppeteer-core
 npm test
 ```
 
-Ils jouent les dix missions et les défis, refont les jeux avec de vrais gestes, vérifient le quiz, le compteur, la reprise d'une ancienne partie, que chaque niveau a une solution, la station, cinq tailles d'écran et le mode hors connexion. `node all.js espace gestes` n'en lance qu'une partie. Captures dans `tests/captures`.
+Ils jouent les 24 missions et les défis, refont les jeux avec de vrais gestes, vérifient le quiz, le compteur, la reprise d'une ancienne partie, que chaque niveau a une solution, la station, cinq tailles d'écran et le mode hors connexion. `node all.js temps1 gestes3` n'en lance qu'une partie. Captures dans `tests/captures`.
 
 Publier : commit puis push sur `main`. En ligne une à deux minutes après.
 
 ## À savoir avant de modifier
 
-- **Ne pas changer** la clé `nebula.v1` ni les noms des pièces, des mondes et des fiches (`id`) : la station et la progression seraient perdues. `migre` (`game.js`) reprend les parties de la version 1.
+- **Ne pas changer** la clé `nebula.v1` ni les noms des pièces, des mondes et des fiches (`id`) : la station et la progression seraient perdues. `migre` et `migre3` (`game.js`) reprennent les parties des versions 1 et 2. Les anciens noms de mondes sont dans `ANCIEN` (`data.js`).
 - **Jeux en 3D :** la zone de jeu est posée par-dessus la 3D. Elle doit laisser passer le doigt (`pointer-events: none`), sinon rien ne bouge.
 - **Nouveau fichier :** l'ajouter à `FILES` dans `sw.js` et augmenter le numéro de `CACHE`.
 - **three.js est en version 0.159** exprès : c'est la dernière qui marche en ouvrant `index.html` directement.
@@ -103,7 +119,8 @@ Publier : commit puis push sur `main`. En ligne une à deux minutes après.
 - [ ] Les sons et la musique, jamais écoutés
 - [ ] La fluidité sur un vrai téléphone, surtout le voyage dans le sang et une grande station
 - [ ] L'affichage sur iPhone
-- [ ] La difficulté avec de vrais joueurs, surtout la fronde spatiale et « Qui ment ? »
+- [ ] La difficulté avec de vrais joueurs, surtout la fronde spatiale, « Qui ment ? », les accords, les fractions et les phrases anglaises
+- [ ] La voix anglaise, qui dépend de l'appareil
 
 ## Idées pour la suite
 

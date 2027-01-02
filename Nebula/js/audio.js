@@ -8,9 +8,10 @@
   const SCALE = [0, 2, 4, 7, 9], ROOT = 50;
   const note = n => 440 * Math.pow(2, (ROOT + 12 * Math.floor(n / 5) + SCALE[((n % 5) + 5) % 5] - 69) / 12);
   const MOODS = { // wave : timbre, gap : secondes entre les notes, oct : hauteur, chords : basses
-    carte: { wave: 'sine', gap: 0.9, lo: 5, hi: 15, chords: [0, 3, 1, 4] }, espace: { wave: 'sine', gap: 1.1, lo: 7, hi: 17, chords: [0, 4, 3, 1] },
-    plantes: { wave: 'triangle', gap: 0.6, lo: 6, hi: 14, chords: [0, 1, 3, 1] }, corps: { wave: 'triangle', gap: 0.5, lo: 4, hi: 12, chords: [0, 0, 3, 4] },
-    enquete: { wave: 'triangle', gap: 0.75, lo: 2, hi: 9, chords: [4, 3, 4, 1] }, invention: { wave: 'square', gap: 0.4, lo: 6, hi: 13, chords: [0, 3, 0, 4] },
+    carte: { wave: 'sine', gap: 0.9, lo: 5, hi: 15, chords: [0, 3, 1, 4] }, techno: { wave: 'sine', gap: 1.1, lo: 7, hi: 17, chords: [0, 4, 3, 1] },
+    bio: { wave: 'triangle', gap: 0.6, lo: 6, hi: 14, chords: [0, 1, 3, 1] }, temps: { wave: 'triangle', gap: 0.5, lo: 4, hi: 12, chords: [0, 0, 3, 4] },
+    enquete: { wave: 'triangle', gap: 0.75, lo: 2, hi: 9, chords: [4, 3, 4, 1] }, nombre: { wave: 'square', gap: 0.4, lo: 6, hi: 13, chords: [0, 3, 0, 4] },
+    langue: { wave: 'sine', gap: 0.55, lo: 6, hi: 14, chords: [0, 1, 4, 3] },
     station: { wave: 'sine', gap: 0.7, lo: 6, hi: 15, chords: [0, 3, 4, 3] },
   };
   let ctx = null, out, music, sfx, echo, opt = { music: true, sound: true }, mood = 'carte', timer = 0, next = 0, step = 0, last = 9, el = null, track = 0;
@@ -75,11 +76,14 @@
     thud: t => { noise(t, 0.16, 0.4, 260, 0.8, 'lowpass'); tone(110, t, 0.16, 0.35, 'sine', null, 55); },
     beat: t => { tone(72, t, 0.13, 0.7, 'sine', null, 46); tone(60, t + 0.15, 0.15, 0.5, 'sine', null, 40); },
     bubble: t => tone(note(8 + Math.random() * 7 | 0), t, 0.12, 0.2, 'sine', null, note(17)),
+    bip: t => tone(740, t, 0.16, 0.25, 'sine'), biip: t => tone(740, t, 0.5, 0.25, 'sine'),
     clic: t => noise(t, 0.03, 0.5, 3200, 3),
     water: t => { for (let i = 0; i < 4; i++) tone(600 + Math.random() * 500, t + i * 0.06, 0.08, 0.1, 'sine', null, 1400); },
   };
   const Sound = {
     init(o) { opt = o; }, start, apply, mood(m) { mood = m; },
+    // lit un texte à voix haute avec la voix de l'appareil, si elle existe ('en-GB', 'fr-FR')
+    dire(txt, lang) { const S = window.speechSynthesis; if (!S || !opt.sound) return; try { S.cancel(); const u = new SpeechSynthesisUtterance(txt), v = S.getVoices().filter(q => q.lang.replace('_', '-').startsWith(lang.slice(0, 2))); u.lang = lang; u.rate = 0.82; u.voice = v.find(q => q.localService && q.lang.replace('_', '-') === lang) || v.find(q => q.localService) || null; S.speak(u); } catch (e) { /* pas de voix */ } },
     fx(n) { if (ctx && opt.sound && ctx.state === 'running' && FX[n]) FX[n](ctx.currentTime + 0.005); },
   };
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { ctx.suspend(); if (el) el.pause(); } else { ctx.resume(); apply(); } });
